@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Master Hangul</title>
 <meta name="claude:search" content="A phone-first flashcard drill for learning to read Korean Hangul, like kana drill apps for Japanese, with a soft apricot-and-pink K-pop look and light and dark modes. One big card shows a letter, syllable or word and you type its romanization, such as a or ya; a heart pops on a right answer, a miss shows the answer, and each run ends with a score and an encore of the misses. Decks, including K-pop words, fold away in Settings, and a Progress panel shows mastery and recent runs.">
 <meta name="theme-color" id="tc" content="#fffbf8">
@@ -21,9 +21,10 @@
 :root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html,body{margin:0;min-height:100%}
+html,body{margin:0;height:100%;overflow:hidden;touch-action:manipulation}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-#app{max-width:560px;margin:0 auto;min-height:var(--vh,100vh);display:flex;flex-direction:column;padding:0 max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+#app{position:fixed;top:0;left:0;right:0;max-width:560px;margin:0 auto;height:var(--vh,100vh);transform:translateY(var(--vvo,0px));overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.kb claude-header{display:none}.kb #drill{--stack:236px}
 h1,h2{margin:0;font-weight:600;line-height:1.15}
 button,input{font:inherit;color:inherit}
 button{min-height:44px;padding:0 18px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);cursor:pointer;font-size:16px;font-weight:500}
@@ -131,7 +132,7 @@ claude-header h1{font:400 clamp(17px,4.9vw,24px)/1.1 var(--disp);flex:1;min-widt
 .meta span:first-child{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .meter{width:100%;height:6px;border-radius:3px;background:var(--surf);overflow:hidden;margin-top:-6px}
 .meter span{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,var(--apri),var(--pink));transition:width .2s}
-.card{--n:1;--s:clamp(96px,min(250px,58vw,calc(var(--vh,800px) - 326px)),250px);--cw:min(var(--s),calc((min(560px,100vw - 32px) - 20px) / var(--n)));position:relative;display:grid;justify-items:center;padding:8px;border:2px solid transparent;border-radius:22px;background:linear-gradient(var(--card),var(--card)) padding-box,var(--holo) border-box;box-shadow:0 10px 24px -18px rgba(226,59,131,.5)}
+.card{--n:1;--s:clamp(96px,min(250px,58vw,calc(var(--vh,800px) - var(--stack,326px) - env(safe-area-inset-top,0px))),250px);--cw:min(var(--s),calc((min(560px,100vw - 32px) - 20px) / var(--n)));position:relative;display:grid;justify-items:center;padding:8px;border:2px solid transparent;border-radius:22px;background:linear-gradient(var(--card),var(--card)) padding-box,var(--holo) border-box;box-shadow:0 10px 24px -18px rgba(226,59,131,.5)}
 .card.no{background:linear-gradient(var(--redbg),var(--redbg)) padding-box,linear-gradient(var(--red),var(--red)) border-box;animation:shake .3s}
 .card.hit{animation:hit .3s ease-out}
 @keyframes hit{50%{transform:scale(1.02)}}
@@ -455,7 +456,7 @@ const PANELS=[['bSet','pSet'],['bProg','pProg']];
 function toggle(p){
   const open=$(p).hidden;
   for(const [b,q] of PANELS){const on=open&&q===p;$(q).hidden=!on;$(b).setAttribute('aria-expanded',String(on))}
-  if(open){$('ans').blur();if(p==='pProg')renderProg();window.scrollTo({top:0})}else focusAns();
+  if(open){$('ans').blur();if(p==='pProg')renderProg();$('app').scrollTo({top:0})}else focusAns();
 }
 function applyTheme(){document.documentElement.dataset.mode=P.theme;const bm=$('bMode');if(bm)bm.setAttribute('aria-pressed',String(P.theme==='dark'));const m=$('tc');if(m)m.content=P.theme==='dark'?'#0e1a2f':'#fffbf8'}
 function setSeg(k){for(const b of document.querySelectorAll('.seg[data-k="'+k+'"] button'))b.setAttribute('aria-pressed',String(b.dataset.v===String(P[k])))}
@@ -537,10 +538,21 @@ async function initDB(){
   }
 }
 
-const fit=()=>{const h=window.visualViewport?visualViewport.height:innerHeight;document.documentElement.style.setProperty('--vh',Math.round(h)+'px')};
-if(window.visualViewport)visualViewport.addEventListener('resize',fit);
+const coarse=!!(window.matchMedia&&matchMedia('(pointer: coarse)').matches);
+let full=0,lastW=0;
+const fit=()=>{
+  const vv=window.visualViewport,h=vv?vv.height:innerHeight,r=document.documentElement;
+  if(innerWidth!==lastW){lastW=innerWidth;full=h}else full=Math.max(full,h);
+  r.style.setProperty('--vh',Math.round(h)+'px');
+  r.style.setProperty('--vvo',Math.round(vv?vv.offsetTop:0)+'px');
+  r.classList.toggle('kb',coarse&&h<full-150);
+  if(window.scrollY||window.scrollX)window.scrollTo(0,0);
+};
+if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}
 addEventListener('resize',fit);
 fit();
+for(const id of ['go','show','typo','say'])$(id).addEventListener('pointerdown',e=>{if(document.activeElement===$('ans'))e.preventDefault()});
+$('play').addEventListener('click',e=>{if(!e.target.closest('button,input,a,label'))focusAns()});
 
 $('f').addEventListener('submit',e=>{e.preventDefault();answer()});
 $('ans').addEventListener('input',()=>{if(R&&R.ph==='ask')$('err').textContent=''});
@@ -591,6 +603,7 @@ function boot(hot){
     if(R.ph==='done'){results();$('drill').classList.add('done')}
     else{if(R.ph==='miss')R.i++;if(R.i>=R.ids.length)finish();else show(false)}
   }else if(!startRun(choose(poolIds(),+P.size),runLabel())){P.sel=['vow'];startRun(choose(poolIds(),+P.size),runLabel())}
+  if(window.top===window.self)focusAns();
   if(window.claude?.use)window.claude.use('tts').then(t=>{TTS=t||null}).catch(()=>{});
   initDB();
   if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{});
