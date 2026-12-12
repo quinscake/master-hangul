@@ -1,6 +1,6 @@
 # Master Hangul
 
-A flashcard drill for learning to read Korean Hangul. Each card shows a letter, syllable or word; type its romanization and press Enter. A miss turns the card red and shows the answer with a short hint. Every run ends with a score and a button to retry the misses, so you can repeat until the run is clean.
+A flashcard drill for learning to read Korean Hangul. Each card shows a letter, syllable or word; type its romanization and press Enter. A miss turns the card red and shows the answer with a short hint. Every run ends with a score and a Try again button that reruns the whole set, so you can repeat until the run is clean.
 
 **Open it:** https://quinscake.github.io/master-hangul/
 

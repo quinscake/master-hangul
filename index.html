@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Master Hangul</title>
-<meta name="claude:search" content="A phone-first flashcard drill for learning to read Korean Hangul, like kana drill apps for Japanese, with a soft apricot-and-pink K-pop look and light and dark modes. One big card shows a letter, syllable or word and you type its romanization, such as a or ya; a heart pops on a right answer, a miss shows the answer, and each run ends with a score and a Try again button for the misses. Decks, including K-pop words, fold away in Settings, and a Progress panel shows mastery and recent runs.">
+<meta name="claude:search" content="A phone-first flashcard drill for learning to read Korean Hangul, like kana drill apps for Japanese, with a soft apricot-and-pink K-pop look and light and dark modes. One big card shows a letter, syllable or word and you type its romanization, such as a or ya; a heart pops on a right answer, a miss shows the answer, and each run ends with a score and a Try again button that reruns the whole set. Decks, including K-pop words, fold away in Settings, and a Progress panel shows mastery and recent runs.">
 <meta name="theme-color" id="tc" content="#fffbf8">
 <script>try{var hp=JSON.parse(localStorage.getItem('hangul-drill-prefs')||'{}'),hd=hp.theme==='dark';document.documentElement.dataset.mode=hd?'dark':'light';document.getElementById('tc').content=hd?'#0e1a2f':'#fffbf8'}catch(e){document.documentElement.dataset.mode='light'}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -196,7 +196,7 @@ claude-header{display:flex;align-items:center;gap:6px;padding:8px 0}
 <div id="rmiss" class="tiles"></div>
 <p id="rslow" class="soft" style="margin:0;font-size:14px"></p>
 <button id="again" class="pri wide" type="button"></button>
-<div class="row"><button id="same" type="button">Same set again</button><button id="pickd" type="button">Change decks</button></div>
+<div class="row"><button id="pickd" type="button">Change decks</button></div>
 </div>
 </main>
 </div>
@@ -422,7 +422,6 @@ function results(){
   $('rscore').textContent=rec.ok+' / '+rec.n;
   $('rmeta').textContent=Math.round(rec.ok/rec.n*100)+'% right'+(rec.ms?' · '+fmtS(rec.ms)+' per card':'')+' · '+fmtT(R.total||0);
   $('again').textContent='Try again';
-  $('same').hidden=!m;
   $('rmiss').innerHTML=R.miss.map(x=>{const c=CARD[x.id];return '<div class="tile"><b>'+esc(c.g)+'</b><span>'+esc(c.a[0])+'</span><small>'+(x.t.trim()?'you: '+esc(x.t.trim()):'skipped')+'</small></div>'}).join('');
   const slow=Object.entries(R.dts).sort((a,b)=>b[1]-a[1]).slice(0,3);
   $('rslow').textContent=m?'':'Clean run ✦ ';
@@ -557,10 +556,8 @@ $('show').addEventListener('click',()=>{
 });
 $('typo').addEventListener('click',()=>{typo();focusAns()});
 $('again').addEventListener('click',()=>{
-  const ids=R.miss.length?[...new Set(R.miss.map(m=>m.id))]:R.ids;
-  startRun(ids,R.miss.length?'Retry: last run’s misses':R.label);focusAns();
+  startRun(R.ids,R.label);focusAns();
 });
-$('same').addEventListener('click',()=>{startRun(R.ids,R.label);focusAns()});
 $('pickd').addEventListener('click',()=>{if($('pSet').hidden)toggle('pSet')});
 $('bSet').addEventListener('click',()=>toggle('pSet'));
 $('bMode').addEventListener('click',()=>{P.theme=P.theme==='dark'?'light':'dark';setSeg('theme');applyTheme();savePrefs();focusAns()});
