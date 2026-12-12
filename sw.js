@@ -1,6 +1,6 @@
 // Offline cache for Master Hangul. Only touches caches named master-hangul-*,
 // since other apps on the same github.io origin share this cache storage.
-const CACHE = 'master-hangul-v2';
+const CACHE = 'master-hangul-v3';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
