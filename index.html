@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Master Hangul</title>
-<meta name="claude:search" content="A phone-first flashcard drill for learning to read Korean Hangul, like kana drill apps for Japanese, with a soft apricot-and-pink K-pop look and light and dark modes. One big card shows a letter, syllable or word and you type its romanization, such as a or ya; a heart pops on a right answer, a miss shows the answer, and each run ends with a score and an encore of the misses. Decks, including K-pop words, fold away in Settings, and a Progress panel shows mastery and recent runs.">
+<meta name="claude:search" content="A phone-first flashcard drill for learning to read Korean Hangul, like kana drill apps for Japanese, with a soft apricot-and-pink K-pop look and light and dark modes. One big card shows a letter, syllable or word and you type its romanization, such as a or ya; a heart pops on a right answer, a miss shows the answer, and each run ends with a score and a Try again button for the misses. Decks, including K-pop words, fold away in Settings, and a Progress panel shows mastery and recent runs.">
 <meta name="theme-color" id="tc" content="#fffbf8">
 <script>try{var hp=JSON.parse(localStorage.getItem('hangul-drill-prefs')||'{}'),hd=hp.theme==='dark';document.documentElement.dataset.mode=hd?'dark':'light';document.getElementById('tc').content=hd?'#0e1a2f':'#fffbf8'}catch(e){document.documentElement.dataset.mode='light'}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -421,7 +421,7 @@ function results(){
   $('rname').textContent=R.label;
   $('rscore').textContent=rec.ok+' / '+rec.n;
   $('rmeta').textContent=Math.round(rec.ok/rec.n*100)+'% right'+(rec.ms?' · '+fmtS(rec.ms)+' per card':'')+' · '+fmtT(R.total||0);
-  $('again').textContent=m?'Encore: retry '+m+' miss'+(m>1?'es':''):'Encore';
+  $('again').textContent='Try again';
   $('same').hidden=!m;
   $('rmiss').innerHTML=R.miss.map(x=>{const c=CARD[x.id];return '<div class="tile"><b>'+esc(c.g)+'</b><span>'+esc(c.a[0])+'</span><small>'+(x.t.trim()?'you: '+esc(x.t.trim()):'skipped')+'</small></div>'}).join('');
   const slow=Object.entries(R.dts).sort((a,b)=>b[1]-a[1]).slice(0,3);
