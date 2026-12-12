@@ -543,6 +543,10 @@ const freeze=()=>{if(!fine&&innerWidth===W)return;W=innerWidth;document.document
 freeze();addEventListener('resize',freeze);
 for(const id of ['go','show','typo','say'])$(id).addEventListener('pointerdown',e=>{if(document.activeElement===$('ans'))e.preventDefault()});
 $('play').addEventListener('click',e=>{if(!e.target.closest('button,input,a,label'))focusAns()});
+// iOS scrolls the page to "reveal" a tapped input even when the keyboard won't cover it: take the tap and focus without scrolling.
+$('ans').addEventListener('touchend',e=>{if(document.activeElement!==$('ans')){e.preventDefault();$('ans').focus({preventScroll:true})}});
+// shortcut: if iOS still pans when the keyboard opens, put the page back once it settles; drop this if a newer iOS stops panning.
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(()=>{if(document.activeElement===$('ans')&&(scrollY||$('app').scrollTop)){scrollTo(0,0);$('app').scrollTop=0}},60));
 
 $('f').addEventListener('submit',e=>{e.preventDefault();answer()});
 $('ans').addEventListener('input',()=>{if(R&&R.ph==='ask')$('err').textContent=''});
