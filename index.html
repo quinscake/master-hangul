@@ -124,11 +124,6 @@ claude-header h1{font-size:19px;flex:1;white-space:nowrap}
 @keyframes hit{from{border-color:var(--blue)}to{border-color:transparent}}
 .cells{display:flex}
 .cell{position:relative;width:var(--cw);aspect-ratio:1;display:grid;place-items:center;font-size:calc(var(--cw) * .6);line-height:1}
-.cell::before,.cell::after{content:"";position:absolute;border:0 dashed var(--line)}
-.cell::before{left:50%;top:9%;bottom:9%;border-left-width:1px}
-.cell::after{top:50%;left:9%;right:9%;border-top-width:1px}
-.cell span{position:relative}
-.cell+.cell{border-left:1px solid var(--line)}
 .f-serif .cell{font-family:"Nanum Myeongjo",serif}
 .f-hand .cell{font-family:"Nanum Pen Script",cursive;font-size:calc(var(--cw) * .78)}
 .cap{font-size:28px;font-weight:600;color:var(--red);line-height:1.2;padding-bottom:2px}
