@@ -8,7 +8,7 @@ A flashcard drill for learning to read Korean Hangul. Each card shows a letter, 
 
 ## Decks
 
-Basic vowels, basic consonants, double consonants, combined vowels, the 가–히 syllable chart (140), tense syllables, combined-vowel syllables, final consonants, first words, K-pop words, and a "Missed recently" deck that collects misses from every deck.
+Basic letters (vowels, consonants and double consonants together), combined vowels, the 가–히 syllable chart (140), tense syllables, combined-vowel syllables, final consonants, first words, K-pop words, and a "Missed recently" deck that collects misses from every deck.
 
 Answers use Revised Romanization (ㅓ = eo, ㅡ = eu, ㅐ = ae, ㅇ alone = ng). ㄱ is g and ㅋ is k, on purpose. Common alternatives such as shi for 시 or kimchi for 김치 are accepted.
 
