@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Master Hangul</title>
-<meta name="claude:search" content="A phone-first flashcard drill for learning to read Korean Hangul, like kana drill apps for Japanese, with a soft apricot-and-pink K-pop look and light and dark modes. One big card shows a letter, syllable or word and you type its romanization, such as a or ya; a heart pops on a right answer, a miss shows the answer, and each run ends with a score and a Try again button that reruns the whole set. Decks, including K-pop words, fold away in Settings, and a Progress panel shows mastery and recent runs.">
+<meta name="claude:search" content="A phone-first flashcard drill for learning to read Korean Hangul, like kana drill apps for Japanese, with a soft apricot-and-pink K-pop look and light and dark modes. One big card shows a letter, syllable or word and you type its romanization, such as a or ya; a heart pops on a right answer, a miss shows the answer, and each run ends with a score and a Try again button, also usable mid-run, that starts over with the current settings. Decks, including K-pop words, fold away in Settings, and a Progress panel shows mastery and recent runs.">
 <meta name="theme-color" id="tc" content="#fffbf8">
 <script>try{var hp=JSON.parse(localStorage.getItem('hangul-drill-prefs')||'{}'),hd=hp.theme==='dark';document.documentElement.dataset.mode=hd?'dark':'light';document.getElementById('tc').content=hd?'#0e1a2f':'#fffbf8'}catch(e){document.documentElement.dataset.mode='light'}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -186,7 +186,7 @@ claude-header{display:flex;align-items:center;gap:6px;padding:8px 0}
 <input id="ans" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="romanization" aria-describedby="err">
 <button id="go" class="pri" type="submit">Check</button>
 </form>
-<div class="under"><span id="err" class="err" role="alert"></span><button id="show" class="lk" type="button">Don’t know</button><button id="typo" class="lk" type="button" hidden>Typo? Count it right</button></div>
+<div class="under"><span id="err" class="err" role="alert"></span><button id="show" class="lk" type="button">Don’t know</button><button id="typo" class="lk" type="button" hidden>Typo? Count it right</button><button id="redo" class="lk" type="button">Try again</button></div>
 <div id="fb" aria-live="polite"></div>
 </div>
 <div id="res">
@@ -540,7 +540,7 @@ async function initDB(){
 const fine=!!(window.matchMedia&&matchMedia('(pointer: fine)').matches);let W=0;
 const freeze=()=>{if(!fine&&innerWidth===W)return;W=innerWidth;document.documentElement.style.setProperty('--h',innerHeight+'px')};
 freeze();addEventListener('resize',freeze);
-for(const id of ['go','show','typo','say'])$(id).addEventListener('pointerdown',e=>{if(document.activeElement===$('ans'))e.preventDefault()});
+for(const id of ['go','show','typo','say','redo'])$(id).addEventListener('pointerdown',e=>{if(document.activeElement===$('ans'))e.preventDefault()});
 $('play').addEventListener('click',e=>{if(!e.target.closest('button,input,a,label'))focusAns()});
 // iOS scrolls the page to "reveal" a tapped input even when the keyboard won't cover it: take the tap and focus without scrolling.
 $('ans').addEventListener('touchend',e=>{if(document.activeElement!==$('ans')){e.preventDefault();$('ans').focus({preventScroll:true})}});
@@ -555,9 +555,10 @@ $('show').addEventListener('click',()=>{
   const c=cur();R.last=null;record(c,false,0);R.miss.push({id:c.id,t:''});reveal(c,'','');focusAns();
 });
 $('typo').addEventListener('click',()=>{typo();focusAns()});
-$('again').addEventListener('click',()=>{
-  startRun(R.ids,R.label);focusAns();
-});
+// Try again always starts a fresh run from the current Settings (decks, cards per run).
+const again=()=>{if(startRun(choose(poolIds(),+P.size),runLabel()))focusAns();else if($('pSet').hidden)toggle('pSet')};
+$('again').addEventListener('click',again);
+$('redo').addEventListener('click',again);
 $('pickd').addEventListener('click',()=>{if($('pSet').hidden)toggle('pSet')});
 $('bSet').addEventListener('click',()=>toggle('pSet'));
 $('bMode').addEventListener('click',()=>{P.theme=P.theme==='dark'?'light':'dark';setSeg('theme');applyTheme();savePrefs();focusAns()});
