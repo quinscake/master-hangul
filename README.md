@@ -10,10 +10,17 @@ A flashcard drill for learning to read Korean Hangul. Each card shows a letter, 
 
 Basic letters (vowels, consonants and double consonants together), combined vowels, the 가–히 syllable chart (140), tense syllables, combined-vowel syllables, final consonants, first words, K-pop words, and a "Missed recently" deck that collects misses from every deck.
 
+**Word decks for the TOPIK.** Words A (900, TOPIK I core) and Words B (2,044, toward TOPIK 3) show an English meaning and you type the Korean word on a Korean keyboard. New words come in frequency order; words you've started and missed come back first, and mastered words return after 1, 3, 9 and 27 days. Words with the same English and part of speech accept each other.
+
 Answers use Revised Romanization (ㅓ = eo, ㅡ = eu, ㅐ = ae, ㅇ alone = ng). ㄱ is g and ㅋ is k, on purpose. Common alternatives such as shi for 시 or kimchi for 김치 are accepted.
 
 ## Files
 
-- `index.html`: the whole app
+- `index.html`: the app
+- `vocab.js`: the word decks
 - `manifest.webmanifest`, `icons/`: home-screen install
 - `sw.js`: offline cache
+
+## Credits
+
+Word decks: words and levels from 국립국어원 「한국어 학습용 어휘 목록」 (National Institute of Korean Language, Korean learner vocabulary list), KOGL Type 1. English meanings adapted from 국립국어원 「한국어기초사전」 (Korean Learners' Dictionary, krdict.korean.go.kr), CC BY-SA 2.0 KR; `vocab.js` is shared under CC BY-SA 2.0 KR.

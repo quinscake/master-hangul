@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Master Hangul</title>
-<meta name="claude:search" content="A phone-first flashcard drill for learning to read Korean Hangul, like kana drill apps for Japanese, with a soft apricot-and-pink K-pop look and light and dark modes. One big card shows a letter, syllable or word and you type its romanization, such as a or ya; a heart pops on a right answer, a miss shows the answer, and each run ends with a score and a Try again button, also usable mid-run, that starts over with the current settings. Decks, including K-pop words, fold away in Settings, and a Progress panel shows mastery and recent runs.">
+<meta name="claude:search" content="A phone-first flashcard drill for learning to read Korean Hangul, like kana drill apps for Japanese, with a soft apricot-and-pink K-pop look and light and dark modes. One big card shows a letter, syllable or word and you type its romanization, such as a or ya; a heart pops on a right answer, a miss shows the answer, and each run ends with a score and a Try again button, also usable mid-run, that starts over with the current settings. Word decks for the TOPIK (about 2,900 words from the National Institute of Korean Language learner list) show the English and you type the Korean, with missed and due words coming back first. Decks, including K-pop words, fold away in Settings, and a Progress panel shows mastery and recent runs.">
 <meta name="theme-color" id="tc" content="#fffbf8">
 <script>try{var hp=JSON.parse(localStorage.getItem('hangul-drill-prefs')||'{}'),hd=hp.theme==='dark';document.documentElement.dataset.mode=hd?'dark':'light';document.getElementById('tc').content=hd?'#0e1a2f':'#fffbf8'}catch(e){document.documentElement.dataset.mode='light'}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -94,6 +94,7 @@ claude-header{display:flex;align-items:center;gap:6px;padding:8px 0}
 <label class="tg" for="auto"><span>Say each answer aloud</span><input type="checkbox" id="auto"><i></i></label>
 <button id="start" class="pri" type="button">Start with these decks</button>
 <p id="dmsg" class="err" style="margin:-6px 0 0;font-size:14px"></p>
+<p class="soft" style="margin:4px 0 0;font-size:12px">Word decks: words and levels from the National Institute of Korean Language learner vocabulary list (KOGL Type 1); English meanings adapted from its Korean Learners’ Dictionary (CC BY-SA 2.0 KR).</p>
 </section>
 
 <style>
@@ -113,6 +114,7 @@ claude-header{display:flex;align-items:center;gap:6px;padding:8px 0}
 </style>
 <section id="pProg" class="panel" hidden aria-label="Progress">
 <p id="msum" style="margin:0;font-size:17px"></p>
+<p id="goal" class="soft" style="margin:6px 0 0;font-size:15px"></p>
 <h2>Recent runs</h2>
 <div id="runs" class="runs"></div>
 <h2>Cards in your decks</h2>
@@ -146,6 +148,9 @@ claude-header{display:flex;align-items:center;gap:6px;padding:8px 0}
 .cell{position:relative;width:var(--cw);aspect-ratio:1;display:grid;place-items:center;font-size:calc(var(--cw) * .6);line-height:1}
 .f-serif .cell{font-family:"Nanum Myeongjo",serif}
 .f-hand .cell{font-family:"Nanum Pen Script",cursive;font-size:calc(var(--cw) * .78)}
+.qt{width:var(--cw);height:var(--cw);display:grid;place-content:center;gap:8px;text-align:center;overflow-wrap:anywhere}
+.qt span{font-size:clamp(20px,calc(var(--cw) * .15),32px);font-weight:700;line-height:1.25}
+.qt small{font-size:14px;color:var(--soft)}
 .cap{font-size:28px;font-weight:700;line-height:1.2;color:var(--red);padding-bottom:2px}
 .cap:empty{display:none}
 .spk{position:absolute;top:2px;right:2px;width:44px;padding:0;border:0;background:transparent;color:var(--soft);display:grid;place-items:center;z-index:1}
@@ -201,6 +206,7 @@ claude-header{display:flex;align-items:center;gap:6px;padding:8px 0}
 </main>
 </div>
 
+<script src="vocab.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -213,7 +219,7 @@ const TL={'ㄱ':'g','ㄲ':'kk','ㄷ':'d','ㅂ':'b','ㅅ':'s','ㅆ':'ss','ㅈ':'j
 const syl=(l,v,t=0)=>String.fromCharCode(0xAC00+(l*21+v)*28+t);
 const dec=ch=>{const c=ch.charCodeAt(0)-0xAC00;return c>=0&&c<11172?[Math.floor(c/588),Math.floor(c%588/28),c%28]:null};
 const rom=ch=>{const d=dec(ch);return d?LR[d[0]]+VR[d[1]]+TR[d[2]]:''};
-const norm=s=>String(s).toLowerCase().replace(/ŏ/g,'eo').replace(/ŭ/g,'eu').replace(/[\s\-'’.·,]/g,'');
+const norm=s=>String(s).normalize('NFC').toLowerCase().replace(/ŏ/g,'eo').replace(/ŭ/g,'eu').replace(/[\s\-'’.·,]/g,'');
 const hex=g=>[...g].map(c=>c.codePointAt(0).toString(16)).join('_');
 const fmtS=ms=>(ms/1000).toFixed(1)+' s';
 const fmtT=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -244,6 +250,9 @@ const KPOP=[['사랑해','saranghae','I love you'],['오빠','oppa','older broth
 const vSay=g=>syl(11,V.indexOf(g)),cSay=g=>g==='ㅇ'?syl(11,0,21):syl(L.indexOf(g),0);
 const J=(list,sf)=>list.map(([g,...a])=>({g,a,say:sf(g),h:HINT[g]}));
 const BL=[0,2,3,5,6,7,9,11,12,14,15,16,17,18],TLI=[1,4,8,10,13],BV=[0,2,4,6,8,12,13,17,18,20],CV=[1,3,5,7,9,10,11,14,15,16,19];
+const VC=window.VOCAB||{A:[],B:[]};
+// Word cards: q is the English prompt, the answer is the Korean word itself; n keeps the list's frequency order for new words.
+const WD=rows=>rows.map(([kx,g,q,p,h],i)=>({g,q,p,a:[g],m:q+(h?' · '+h:''),say:g,kx,n:i+1}));
 const S2=(ls,vs)=>ls.flatMap(l=>vs.map(v=>{const g=syl(l,v);return {g,a:alts(g),say:g}}));
 const tag=(d,cs)=>cs.map(c=>(c.d=d,c));
 const DECKS=[
@@ -255,11 +264,18 @@ const DECKS=[
   {id:'s3',name:'Combined-vowel syllables',cards:S2(BL,CV)},
   {id:'fin',name:'Final consonants',cards:FIN.map(([g,m])=>({g,a:alts(g),m,say:g}))},
   {id:'wrd',name:'First words',cards:WRD.map(([g,r,m,s,x])=>({g,a:[r,...(x||[]),[...g].map(rom).join('')],m,s,say:g}))},
-  {id:'kpop',name:'K-pop words',cards:KPOP.map(([g,r,m,s,x])=>({g,a:[r,...(x||[]),[...g].map(rom).join('')],m,s,say:g}))}
+  {id:'kpop',name:'K-pop words',cards:KPOP.map(([g,r,m,s,x])=>({g,a:[r,...(x||[]),[...g].map(rom).join('')],m,s,say:g}))},
+  {id:'wa',name:'Words A · TOPIK I core',cards:WD(VC.A)},
+  {id:'wb',name:'Words B · toward TOPIK 3',cards:WD(VC.B)}
 ];
 const CARD={},ALL=[];
-for(const d of DECKS)for(const c of d.cards){c.d=c.d||d.id;c.k=hex(c.g);c.id=c.d+':'+c.k;CARD[c.id]=c;ALL.push(c)}
+for(const d of DECKS)for(const c of d.cards){c.d=c.d||d.id;c.k=hex(c.kx||c.g);c.id=c.d+':'+c.k;CARD[c.id]=c;ALL.push(c)}
 
+// Word cards with the same English and part of speech accept each other's Korean.
+const SYN={},sk=c=>c.p+'|'+c.q.toLowerCase();
+for(const c of ALL)if(c.q)(SYN[sk(c)]||(SYN[sk(c)]=[])).push(c.g);
+for(const c of ALL)if(c.q)c.a=[...new Set([c.g,...SYN[sk(c)]])];
+const WORDS=ALL.filter(c=>c.q);
 let ST={},RUNS=[],TOUCH={},pendRuns=[],R=null,P={sel:['let'],size:'0',font:'sans',theme:'light',retype:false,auto:false,showr:false};
 const LKEY='hangul-drill-v1',PKEY='hangul-drill-prefs';
 function loadLocal(){
@@ -294,10 +310,13 @@ function poolIds(){
   if(P.sel.includes('weak'))weakCards().forEach(c=>ids.add(c.id));
   return [...ids];
 }
+// A mastered card comes back after 1, 3, 9, then 27 days as its run of right answers grows.
+const due=c=>{const s=st(c);if(!s)return false;const k=s[2].match(/1*$/)[0].length;return k>=3&&Date.now()-s[4]>864e5*3**(k-3)};
+// Run order: misses, then cards you've started and mastered cards that are due, then new cards (words in frequency order).
 function choose(ids,n){
   if(!n||ids.length<=n)return ids;
-  const pr={w:3,u:2,l:1,m:0};
-  return ids.map(id=>{const c=CARD[id],s=st(c);return {id,p:pr[status(c)],t:s?s[4]:0,r:Math.random()}}).sort((a,b)=>b.p-a.p||a.t-b.t||a.r-b.r).slice(0,n).map(x=>x.id);
+  const pr={w:4,l:3,u:2,m:0};
+  return ids.map(id=>{const c=CARD[id],s=st(c),q=status(c);return {id,p:q==='m'&&due(c)?3:pr[q],t:s?s[4]:0,o:c.n||0,r:Math.random()}}).sort((a,b)=>b.p-a.p||a.t-b.t||a.o-b.o||a.r-b.r).slice(0,n).map(x=>x.id);
 }
 function runLabel(){
   const names=DECKS.filter(d=>P.sel.includes(d.id)).map(d=>d.name);
@@ -333,11 +352,12 @@ function startRun(ids,label){
 }
 function show(hit){
   const c=cur();
-  paint(c.g,'','',hit);
+  paint(c.q?' ':c.g,c.q?'q':'','',hit);
+  if(c.q)$('cells').innerHTML='<div class="qt"><span>'+esc(c.q)+'</span><small>'+esc(c.p)+'</small></div>';
   $('runname').textContent=R.label;
   $('count').textContent=(R.i+1)+' / '+R.ids.length;
   $('bar').style.width=(R.i/R.ids.length*100)+'%';
-  $('ans').value='';$('ans').placeholder='romanization';$('err').textContent='';
+  $('ans').value='';$('ans').placeholder=c.q?'type it in Korean':'romanization';$('err').textContent='';
   $('typo').hidden=true;$('show').hidden=false;
   R.ph='ask';R.cs=Date.now();
 }
@@ -369,7 +389,7 @@ function answer(){
   record(c,ok,dt);
   if(ok){
     R.ok++;R.dts[c.id]=dt;
-    $('fb').innerHTML='<div class="ok-t">✓ '+esc(c.g)+' '+esc(c.a[0])+(c.m?' <span class="soft">· '+esc(c.m)+'</span>':'')+'</div>';
+    $('fb').innerHTML='<div class="ok-t">✓ '+esc(c.g)+(c.q?'':' '+esc(c.a[0]))+(c.m?' <span class="soft">· '+esc(c.m)+'</span>':'')+(c.q&&c.a.length>1?' <span class="soft">· also '+esc(c.a.filter(x=>x!==v).join(', '))+'</span>':'')+'</div>';
     if(P.auto)say(c.say);
     pop();next(true);
   }else{
@@ -380,7 +400,7 @@ function answer(){
 }
 function reveal(c,raw,nr){
   R.ph='miss';
-  paint(c.g,'no',c.a[0]);
+  paint(c.g,'no',c.q||c.a[0]);
   $('fb').innerHTML=(raw.trim()?'<div class="err">You typed '+esc(raw.trim())+'</div>':'')+'<div>'+esc(why(c))+'</div>'+(nr?'<div>'+esc(nr)+'</div>':'')+(c.s?'<div class="soft">Said ['+esc(c.s)+']</div>':'')+(c.m?'<div class="soft">'+esc(c.m)+'</div>':'');
   $('ans').value='';$('ans').placeholder=P.retype?'type '+c.a[0]:'Enter for next';
   $('typo').hidden=!raw.trim();$('show').hidden=true;
@@ -422,7 +442,7 @@ function results(){
   $('rscore').textContent=rec.ok+' / '+rec.n;
   $('rmeta').textContent=Math.round(rec.ok/rec.n*100)+'% right'+(rec.ms?' · '+fmtS(rec.ms)+' per card':'')+' · '+fmtT(R.total||0);
   $('again').textContent='Try again';
-  $('rmiss').innerHTML=R.miss.map(x=>{const c=CARD[x.id];return '<div class="tile"><b>'+esc(c.g)+'</b><span>'+esc(c.a[0])+'</span><small>'+(x.t.trim()?'you: '+esc(x.t.trim()):'skipped')+'</small></div>'}).join('');
+  $('rmiss').innerHTML=R.miss.map(x=>{const c=CARD[x.id];return '<div class="tile"><b>'+esc(c.g)+'</b><span>'+esc(c.q||c.a[0])+'</span><small>'+(x.t.trim()?'you: '+esc(x.t.trim()):'skipped')+'</small></div>'}).join('');
   const slow=Object.entries(R.dts).sort((a,b)=>b[1]-a[1]).slice(0,3);
   $('rslow').textContent=m?'':'Clean run ✦ ';
   if(slow.length>=3)$('rslow').textContent+='Slowest: '+slow.map(([id,ms])=>CARD[id].g+' '+fmtS(ms)).join(' · ');
@@ -445,7 +465,9 @@ function renderProg(){
   if(P.sel.includes('weak'))groups.push(['Missed recently',weakCards()]);
   $('grid').innerHTML=groups.map(([name,cs])=>'<div class="gt">'+esc(name)+' <span>'+cs.filter(c=>status(c)==='m').length+'/'+cs.length+'</span></div><div class="grid">'+cs.map(c=>'<button type="button" class="g '+status(c)+'" data-id="'+c.id+'" aria-label="'+esc(c.g)+'">'+esc(c.g)+(P.showr?'<small>'+esc(c.a[0])+'</small>':'')+'</button>').join('')+'</div>').join('');
   const mas=ALL.filter(c=>status(c)==='m').length,wk=weakCards().length;
-  $('msum').textContent=mas+' of '+ALL.length+' cards mastered'+(wk?' · '+wk+' missed lately':'');
+  const wm=WORDS.filter(c=>status(c)==='m').length,dn=ALL.filter(c=>status(c)==='m'&&due(c)).length;
+  $('msum').textContent=mas+' of '+ALL.length+' cards mastered'+(wk?' · '+wk+' missed lately':'')+(dn?' · '+dn+' due for review':'');
+  $('goal').textContent=WORDS.length?'Toward TOPIK 3: '+wm+' of '+WORDS.length+' words (lists A and B) mastered':'';
   const rs=RUNS.slice(-6).reverse();
   $('runs').innerHTML=rs.length?rs.map(r=>{const p=Math.round(r.ok/r.n*100),d=new Date(r.at);return '<div class="rr"><span class="nm">'+esc(r.lab||'')+'</span><span>'+r.ok+'/'+r.n+(r.ms?' · '+fmtS(r.ms):'')+'</span><span class="rb"><i style="width:'+p+'%"></i></span><span class="soft" style="font-size:13px">'+esc(d.toLocaleDateString([],{month:'short',day:'numeric'})+', '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))+'</span></div>'}).join(''):'<p class="soft" style="margin:0">Finished runs show up here.</p>';
 }
@@ -569,6 +591,7 @@ $('start').addEventListener('click',()=>{
 $('dl').addEventListener('change',e=>{
   const d=e.target.dataset.d;if(!d)return;
   P.sel=P.sel.filter(x=>x!==d);if(e.target.checked)P.sel.push(d);
+  if(e.target.checked&&(d==='wa'||d==='wb')&&P.size==='0'){P.size='20';setSeg('size')}
   $('dmsg').textContent='';savePrefs();
 });
 for(const s of document.querySelectorAll('.seg'))s.addEventListener('click',e=>{
@@ -581,7 +604,7 @@ for(const id of ['retype','auto','showr'])$(id).addEventListener('change',e=>{P[
 $('grid').addEventListener('click',e=>{
   const b=e.target.closest('.g');if(!b)return;
   const c=CARD[b.dataset.id],s=st(c);
-  $('gd').textContent=c.g+' · '+c.a[0]+(c.m?' · '+c.m:'')+' · '+(s?s[1]+' of '+s[0]+' right'+(s[3]?' · '+fmtS(s[3])+' average':''):'not seen yet');
+  $('gd').textContent=c.g+(c.q?'':' · '+c.a[0])+(c.m?' · '+c.m:'')+' · '+(s?s[1]+' of '+s[0]+' right'+(s[3]?' · '+fmtS(s[3])+' average':''):'not seen yet');
 });
 
 function boot(hot){

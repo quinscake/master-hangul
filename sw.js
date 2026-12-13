@@ -1,7 +1,7 @@
 // Offline cache for Master Hangul. Only touches caches named master-hangul-*,
 // since other apps on the same github.io origin share this cache storage.
-const CACHE = 'master-hangul-v3';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+const CACHE = 'master-hangul-v4';  // bump when vocab.js or an icon changes: those are served cache-first
+const CORE = ['./', './index.html', './vocab.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
