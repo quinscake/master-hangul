@@ -21,7 +21,11 @@ The book button at the top opens the Study panel:
 - **Stages** from Hangul to TOPIK 3 (plus an optional TOPIK 4 stage). Each stage lists what to study, the app decks it uses with live mastery counts, a Drill button for those decks, and a "done when" test. Mark a stage done to move to the next; the current stage is saved on the device.
 - **Notes**, newest first. Korean examples in a note are tappable to hear them.
 
-Stages and notes live in `notes.js` (`STAGES` and `NOTES`). After changing it, bump the cache name in `sw.js`.
+Stages and notes live in `notes.js` (`STAGES` and `NOTES`). The offline cache fetches the page and its scripts fresh whenever there's a connection, so changes show on the next open.
+
+## Hosting
+
+Served by GitHub Pages straight from the `main` branch, root folder, like Polaris: Settings → Pages → Deploy from a branch → `main` / `(root)`. Every push to `main` goes live in about a minute.
 
 ## Files
 
