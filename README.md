@@ -14,10 +14,15 @@ Basic letters (vowels, consonants and double consonants together), combined vowe
 
 Answers use Revised Romanization (ㅓ = eo, ㅡ = eu, ㅐ = ae, ㅇ alone = ng). ㄱ is g and ㅋ is k, on purpose. Common alternatives such as shi for 시 or kimchi for 김치 are accepted.
 
+## Study notes
+
+The book button at the top opens short study notes, newest first. Korean examples in a note are tappable to hear them. Notes live in `notes.js`; add a new one at the top of `NOTES` (and bump the cache name in `sw.js`).
+
 ## Files
 
 - `index.html`: the app
 - `vocab.js`: the word decks
+- `notes.js`: the study notes
 - `manifest.webmanifest`, `icons/`: home-screen install
 - `sw.js`: offline cache
 
