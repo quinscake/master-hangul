@@ -1,6 +1,6 @@
 // Offline cache for Master Hangul. Only touches caches named master-hangul-*,
 // since other apps on the same github.io origin share this cache storage.
-const CACHE = 'master-hangul-v5';  // bump when vocab.js, notes.js or an icon changes: those are served cache-first
+const CACHE = 'master-hangul-v6';  // bump when vocab.js, notes.js or an icon changes: those are served cache-first
 const CORE = ['./', './index.html', './vocab.js', './notes.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

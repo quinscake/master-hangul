@@ -22,6 +22,31 @@ const fig='<svg class="nfig" viewBox="0 0 330 222" role="img" aria-label="The si
       +'<text x="'+(x0+35)+'" y="'+(y0+86)+'" class="fs">'+s+'</text>';
   }).join('')+'</svg>';
 
+// Study stages, in order. do: html lines; decks: app deck ids drilled in that stage; exit: plain-text checks.
+window.STAGES=[
+{name:'Hangul, effortless',short:'Read and write without thinking',note:'read-write-fast',
+ decks:['let','cmb','s1','s2','s3','fin','wrd'],
+ do:['Drill these decks until runs are clean and fast.','Learn the 7 final sounds and the sound changes (note below).','Type on 두벌식; write blocks on grid paper.'],
+ exit:['Unseen passage aloud: smooth, sound changes right','두벌식 without looking','Any block in the right layout without thinking']},
+{name:'Survival Korean',short:'Polite basics · TOPIK I level 2',
+ decks:['wa'],
+ do:['Words A: the 900 core words.','Grammar: particles, 이에요/예요, -아요/어요 (present and past), 안 / -지 않다, -고 싶다, -(으)ㄹ 수 있다, both number systems and counters.','Japanese shortcut: 은/는 = は, 이/가 = が, 을/를 = を, 에 = に, 에서 = で, 도 = も, 의 = の. Sino-Korean words track kanji: 학교 = 学校, 도서관 = 図書館.'],
+ exit:['140+ / 200 on a TOPIK I past paper (no need to sit TOPIK I)']},
+{name:'Linking sentences',short:'Reasons, conditions, contrasts',
+ decks:['wb'],
+ do:['Words B, first half.','Grammar: -아서/어서, -(으)니까, -(으)면, -지만, -는데, -(으)ㄹ 거예요, noun modifiers -(으)ㄴ / -는 / -(으)ㄹ.','Daily: slow Korean audio; read short graded texts aloud.'],
+ exit:['90+ / 300 on a timed TOPIK II past paper (my checkpoint)']},
+{name:'TOPIK 3',short:'120+ / 300 on TOPIK II · the goal',
+ decks:['wb'],
+ do:['Finish Words B.','Grammar: -기 때문에, -게 되다, -는 것 같다, -아/어야 하다, -다고 하다 (reported speech).','Writing: Q51–52 fill-in sentences; Q53, a 200–300 character chart description on the grid answer sheet.','Only the total counts. One split that works: 50 listening + 50 reading + 20 writing = 120.'],
+ exit:['120+ on two timed past papers in a row','Then sit the real TOPIK II']},
+{name:'TOPIK 4 (optional)',short:'Only for a Korean-taught program',
+ decks:[],
+ do:['Yonsei grad school also takes English test scores, so this is only for a Korean-taught program or a Korean-route scholarship.','Q53 at full marks, Q54 essay (600–700 characters), news listening, academic reading.'],
+ exit:['150+ / 300 on timed past papers']}
+];
+window.STAGE_FOOT='Official cutoffs: TOPIK I level 2 = 140 / 200; TOPIK II level 3 = 120, level 4 = 150 (of 300). Free past papers and audio at topik.go.kr. Other checkpoints are my suggestions.';
+
 window.NOTES=[
 {id:'read-write-fast',title:'Reading and writing fast',date:'2026-12-14',html:
 '<p class="lead">Goal: read Hangul aloud fast and right, write and type it without thinking. Then vocabulary.</p>'
