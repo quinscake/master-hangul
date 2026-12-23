@@ -494,8 +494,6 @@ function met(){
 }
 function why(c){
   if(c.h)return c.h;
-  const ch=[...c.g];
-  if(ch.length>1)return ch.map(x=>x+' '+rom(x)).join(' · ');
   const [l,v,t]=dec(c.g);
   return c.g+' = '+L[l]+' '+(LR[l]||'silent')+' + '+V[v]+' '+VR[v]+(t?' + '+T[t]+' at the end, said '+TR[t]:'');
 }
@@ -543,7 +541,7 @@ function answer(){
 const twin=c=>c.q&&toEn(c)&&c.also.length?'<div class="soft">Same spelling, other words: '+esc(c.also.join(' / '))+'</div>':'';
 function reveal(c,raw,nr){
   R.ph='miss';draw();
-  $('fb').innerHTML=(raw.trim()?'<div class="err">You typed '+esc(raw.trim())+'</div>':'')+'<div>'+esc(why(c))+'</div>'+(nr?'<div>'+esc(nr)+'</div>':'')+(c.s?'<div class="soft">Said ['+esc(c.s)+']</div>':'')+(c.m&&!c.q?'<div class="soft">'+esc(c.m)+'</div>':'')+twin(c);
+  $('fb').innerHTML=(raw.trim()?'<div class="err">You typed '+esc(raw.trim())+'</div>':'')+(c.q?'':'<div>'+esc(why(c))+'</div>')+(nr?'<div>'+esc(nr)+'</div>':'')+(c.s?'<div class="soft">Said ['+esc(c.s)+']</div>':'')+(c.m&&!c.q?'<div class="soft">'+esc(c.m)+'</div>':'')+twin(c);
   $('ans').value='';$('ans').placeholder=P.retype?'type '+want(c):'Enter for next';
   $('typo').textContent=toEn(c)?'Close enough? Count it right':'Typo? Count it right';
   $('typo').hidden=!raw.trim();$('show').hidden=true;
