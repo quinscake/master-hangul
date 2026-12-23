@@ -25,7 +25,7 @@ const fig='<svg class="nfig" viewBox="0 0 330 222" role="img" aria-label="The si
 // Study stages, in order. do: html lines; decks: app deck ids drilled in that stage; exit: plain-text checks.
 window.STAGES=[
 {name:'Hangul, effortless',short:'Read and write without thinking',note:'read-write-fast',
- decks:['let','cmb','s1','s2','s3','fin','wrd'],
+ decks:['let','s1','s2','s3','fin','wrd'],
  do:['Drill these decks until runs are clean and fast.','Learn the 7 final sounds and the sound changes (note below).','Type on 두벌식; write blocks on grid paper.'],
  exit:['Unseen passage aloud: smooth, sound changes right','두벌식 without looking','Any block in the right layout without thinking']},
 {name:'Survival Korean',short:'Polite basics · TOPIK I level 2',

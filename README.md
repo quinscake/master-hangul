@@ -1,6 +1,6 @@
 # Master Hangul
 
-A flashcard drill for learning to read Korean Hangul. Each card shows a letter, syllable or word; type its romanization and press Enter. A miss turns the card red and shows the answer with a short hint. Every run ends with a score and a Try again button that starts over with the current settings; Try again under the answer box restarts mid-run. Repeat until the run is clean.
+A flashcard drill for learning to read Korean Hangul. Letter and syllable cards ask for the romanization; word cards ask for the English meaning. Type it and press Enter. A miss turns the card red and shows the answer with a short hint. Every run ends with a score and a Try again button that starts over with the current settings; Try again under the answer box restarts mid-run. Repeat until the run is clean.
 
 **Open it:** https://quinscake.github.io/master-hangul/
 
@@ -8,9 +8,9 @@ A flashcard drill for learning to read Korean Hangul. Each card shows a letter, 
 
 ## Decks
 
-Basic letters (vowels, consonants and double consonants together), combined vowels, the 가–히 syllable chart (140), tense syllables, combined-vowel syllables, final consonants, first words, K-pop words, and a "Missed recently" deck that collects misses from every deck.
+Basic letters (vowels, consonants, double consonants and combined vowels together), the 가–히 syllable chart (140), tense syllables, combined-vowel syllables, final consonants, first words, K-pop words, and a "Missed recently" deck that collects misses from every deck.
 
-**Word decks for the TOPIK.** Words A (900, TOPIK I core) and Words B (2,044, toward TOPIK 3) show an English meaning and you type the Korean word on a Korean keyboard. New words come in frequency order; words you've started and missed come back first, and mastered words return after 1, 3, 9 and 27 days. Words with the same English and part of speech accept each other.
+**Word decks.** First words, K-pop words, Words A (900, TOPIK I core) and Words B (2,044, toward TOPIK 3). A new word shows up with its English meaning, unscored; a few cards later it comes back without it and you type what it means; a right answer stays on the card with its reading (Revised Romanization, sound changes included) and meaning until you press Enter. Any listed meaning counts, and "Close enough? Count it right" covers a synonym that isn't listed. Settings → Word cards flips this to English on the card and the Korean typed on a Korean keyboard; both directions share one progress record. In Words A and B, new words come in frequency order; words you've started and missed come back first, and mastered words return after 1, 3, 9 and 27 days. When you type the Korean, words with the same English and part of speech accept each other.
 
 Answers use Revised Romanization (ㅓ = eo, ㅡ = eu, ㅐ = ae, ㅇ alone = ng). ㄱ is g and ㅋ is k, on purpose. Common alternatives such as shi for 시 or kimchi for 김치 are accepted.
 

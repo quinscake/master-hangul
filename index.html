@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Master Hangul</title>
-<meta name="claude:search" content="A phone-first Hangul flashcard drill, like kana drill apps for Japanese, in a soft apricot-and-pink K-pop look with light and dark modes. A big card shows a letter, syllable or word and you type its romanization; TOPIK word decks show English and you type the Korean, with misses and due words first. Settings hold the decks, Progress shows mastery and recent runs, and a Study panel lays out stages from Hangul to TOPIK 3 beside short notes with tappable Korean examples.">
+<meta name="claude:search" content="A phone-first Hangul flashcard drill, like kana drill apps for Japanese, in a soft apricot-and-pink K-pop look with light and dark modes. A big card shows a letter or syllable and you type its romanization; word decks show each new Korean word with its English meaning, then quiz you on it either way, with misses and due words first. Settings hold the decks, Progress shows mastery and recent runs, and a Study panel lays out stages from Hangul to TOPIK 3 beside short notes with tappable Korean examples.">
 <meta name="theme-color" id="tc" content="#fffbf8">
 <script>try{var hp=JSON.parse(localStorage.getItem('hangul-drill-prefs')||'{}'),hd=hp.theme==='dark';document.documentElement.dataset.mode=hd?'dark':'light';document.getElementById('tc').content=hd?'#0e1a2f':'#fffbf8'}catch(e){document.documentElement.dataset.mode='light'}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -89,6 +89,8 @@ claude-header{display:flex;align-items:center;gap:6px;padding:8px 0}
 <h2>Options</h2>
 <div class="lbl">Cards per run</div>
 <div class="seg" data-k="size"><button type="button" data-v="0">All</button><button type="button" data-v="50">50</button><button type="button" data-v="20">20</button></div>
+<div class="lbl">Word cards: you type the</div>
+<div class="seg" data-k="dir"><button type="button" data-v="en">English meaning</button><button type="button" data-v="ko">Korean word</button></div>
 <div class="lbl">Letter style</div>
 <div class="seg" data-k="font"><button type="button" data-v="sans">Print</button><button type="button" data-v="serif">Brush</button><button type="button" data-v="hand">Handwriting</button></div>
 <label class="tg" for="retype"><span>Retype each miss</span><input type="checkbox" id="retype"><i></i></label>
@@ -120,7 +122,7 @@ claude-header{display:flex;align-items:center;gap:6px;padding:8px 0}
 <div id="runs" class="runs"></div>
 <h2>Cards in your decks</h2>
 <p class="soft" style="margin:-6px 0 0;font-size:14px">Blue: right the last 3 times. Red: missed lately. Outlined: still learning. Tap one for its stats.</p>
-<label class="tg" for="showr"><span>Show romanization</span><input type="checkbox" id="showr"><i></i></label>
+<label class="tg" for="showr"><span>Show readings and meanings</span><input type="checkbox" id="showr"><i></i></label>
 <div id="grid"></div>
 <p id="gd" style="margin:0;min-height:1.5em;font-size:15px"></p>
 <p id="sync" class="soft" style="margin:0;font-size:13px"></p>
@@ -208,10 +210,17 @@ claude-header{display:flex;align-items:center;gap:6px;padding:8px 0}
 .f-serif .cell{font-family:"Nanum Myeongjo",serif}
 .f-hand .cell{font-family:"Nanum Pen Script",cursive;font-size:calc(var(--cw) * .78)}
 .qt{width:var(--cw);height:var(--cw);display:grid;place-content:center;gap:8px;text-align:center;overflow-wrap:anywhere}
-.qt span{font-size:clamp(20px,calc(var(--cw) * .15),32px);font-weight:700;line-height:1.25}
+.qt span{font-size:clamp(18px,calc(var(--cw) * .11),24px);line-height:1.3}
+.qt.lg span{font-size:17px}
 .qt small{font-size:14px;color:var(--soft)}
 .cap{font-size:28px;font-weight:700;line-height:1.2;color:var(--red);padding-bottom:2px}
 .cap:empty{display:none}
+.cap small{display:block;font-size:14px;font-weight:400;line-height:1.4;color:var(--soft)}
+.card.w{--cw:min(calc(var(--s) * .8),calc((min(560px,100vw - 32px) - 20px) / var(--n)))}
+.card.w .cap{display:grid;align-content:center;gap:2px;min-height:78px;font-size:21px;font-weight:400;max-width:min(400px,100vw - 64px);padding:0 8px 6px;text-wrap:balance}
+.card.w:not(.no) .cap{color:var(--pink)}
+.card.w .cap small{font-size:12px}
+.card.w .cap .ro{font-size:18px;color:var(--soft)}
 .spk{position:absolute;top:2px;right:2px;width:44px;padding:0;border:0;background:transparent;color:var(--soft);display:grid;place-items:center;z-index:1}
 .spk svg{width:22px;height:22px}
 #f{display:flex;gap:8px;width:100%;max-width:420px}
@@ -246,7 +255,7 @@ claude-header{display:flex;align-items:center;gap:6px;padding:8px 0}
 <div id="fx" aria-hidden="true"></div>
 </div>
 <form id="f" autocomplete="off" novalidate>
-<label for="ans" class="sr">Romanization</label>
+<label for="ans" class="sr">Answer</label>
 <input id="ans" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="romanization" aria-describedby="err">
 <button id="go" class="pri" type="submit">Check</button>
 </form>
@@ -279,6 +288,35 @@ const TL={'ㄱ':'g','ㄲ':'kk','ㄷ':'d','ㅂ':'b','ㅅ':'s','ㅆ':'ss','ㅈ':'j
 const syl=(l,v,t=0)=>String.fromCharCode(0xAC00+(l*21+v)*28+t);
 const dec=ch=>{const c=ch.charCodeAt(0)-0xAC00;return c>=0&&c<11172?[Math.floor(c/588),Math.floor(c%588/28),c%28]:null};
 const rom=ch=>{const d=dec(ch);return d?LR[d[0]]+VR[d[1]]+TR[d[2]]:''};
+// Revised Romanization of a whole word, sound changes included (한국어 hangugeo, 작년 jangnyeon, 같이 gachi).
+// Tensing isn't written, and nouns keep their h (입학 iphak), as the official rules say. RX: words the rules can't predict.
+const PAIR={'ㄳ':'ㄱㅅ','ㄵ':'ㄴㅈ','ㄶ':'ㄴㅎ','ㄺ':'ㄹㄱ','ㄻ':'ㄹㅁ','ㄼ':'ㄹㅂ','ㄽ':'ㄹㅅ','ㄾ':'ㄹㅌ','ㄿ':'ㄹㅍ','ㅀ':'ㄹㅎ','ㅄ':'ㅂㅅ'};
+const ASP={'ㄱ':'k','ㄲ':'k','ㅋ':'k','ㄷ':'t','ㅅ':'t','ㅊ':'t','ㅌ':'t','ㅈ':'ch','ㅂ':'p','ㅍ':'p'},NAS={k:'ng',t:'n',p:'m'};
+const RX={'맛없다':'madeopda','식용유':'sigyongnyu','웬일':'wennil','볼일':'bollil','꽃잎':'kkonnip','나뭇잎':'namunnip','담요':'damnyo','옛날이야기':'yennalliyagi','신혼여행':'sinhonnyeohaeng','등산로':'deungsanno','웃어른':'udeoreun'};
+function roman(w,noun){
+  if(RX[w])return RX[w];
+  const S=[...w].map(dec);if(S.includes(null))return '';
+  const on=S.map(d=>LR[d[0]]),co=S.map(d=>TR[d[2]]);
+  for(let i=0;i<S.length-1;i++){
+    const t=T[S[i][2]],nl=L[S[i+1][0]],nv=V[S[i+1][1]],set=(c,o)=>{co[i]=c;on[i+1]=o};
+    if(!t)continue;
+    const [a,b]=PAIR[t]||['',t],ca=a?TR[T.indexOf(a)]:'',rep=w[i]==='밟'?'p':TR[S[i][2]];
+    if(nl==='ㅇ'){
+      if(b==='ㅇ')continue;
+      if(b==='ㅎ')a==='ㄹ'?set('','r'):set(ca,'');
+      else set(ca,nv==='ㅣ'&&b==='ㄷ'?'j':nv==='ㅣ'&&b==='ㅌ'?'ch':LR[L.indexOf(b)]);
+    }else if(nl==='ㅎ'){
+      if(ASP[b]&&!(noun||w.endsWith('하다')&&i+1<S.length-2))set(ca,'ㄷㅌ'.includes(b)&&'ㅣㅕ'.includes(nv)?'ch':ASP[b]);
+    }else if(b==='ㅎ'){
+      if('ㄱㄷㅂㅈ'.includes(nl))set(ca,ASP[nl]);
+      else if(nl==='ㄴ')a==='ㄹ'?set('l','l'):set('n','n');
+      else if(nl==='ㅅ')set(ca,'s');
+    }else if(nl==='ㄴ'||nl==='ㅁ')rep==='l'?nl==='ㄴ'&&set('l','l'):set(NAS[rep]||rep,LR[L.indexOf(nl)]);
+    else if(nl==='ㄹ')rep==='n'||rep==='l'?set('l','l'):set(NAS[rep]||rep,'n');
+    else co[i]=rep;
+  }
+  return S.map((d,i)=>on[i]+VR[d[1]]+co[i]).join('');
+}
 const norm=s=>String(s).normalize('NFC').toLowerCase().replace(/ŏ/g,'eo').replace(/ŭ/g,'eu').replace(/[\s\-'’.·,]/g,'');
 const hex=g=>[...g].map(c=>c.codePointAt(0).toString(16)).join('_');
 const fmtS=ms=>(ms/1000).toFixed(1)+' s';
@@ -311,20 +349,20 @@ const vSay=g=>syl(11,V.indexOf(g)),cSay=g=>g==='ㅇ'?syl(11,0,21):syl(L.indexOf(
 const J=(list,sf)=>list.map(([g,...a])=>({g,a,say:sf(g),h:HINT[g]}));
 const BL=[0,2,3,5,6,7,9,11,12,14,15,16,17,18],TLI=[1,4,8,10,13],BV=[0,2,4,6,8,12,13,17,18,20],CV=[1,3,5,7,9,10,11,14,15,16,19];
 const VC=window.VOCAB||{A:[],B:[]};
-// Word cards: q is the English prompt, the answer is the Korean word itself; n keeps the list's frequency order for new words.
-const WD=rows=>rows.map(([kx,g,q,p,h],i)=>({g,q,p,a:[g],m:q+(h?' · '+h:''),say:g,kx,n:i+1}));
+// Word cards: q is the English meaning, a the Korean, r extra romanizations, hj hanja; n keeps the list's frequency order for new words.
+const WD=rows=>rows.map(([kx,g,q,p,hj],i)=>({g,q,p,hj,a:[g],m:q+(hj?' · '+hj:''),r:[],say:g,kx,n:i+1}));
+const WR=rows=>rows.map(([g,r,q,s,x])=>({g,q,p:'',a:[g],m:q,s,r:[r,...(x||[])],say:g}));
 const S2=(ls,vs)=>ls.flatMap(l=>vs.map(v=>{const g=syl(l,v);return {g,a:alts(g),say:g}}));
 const tag=(d,cs)=>cs.map(c=>(c.d=d,c));
 const DECKS=[
   // One deck in the app; each card keeps its old store id (c.d) so saved progress still lines up.
-  {id:'let',name:'Basic letters',cards:[...tag('vow',J(VOW,vSay)),...tag('con',J(CON,cSay)),...tag('dbl',J(DBL,cSay))]},
-  {id:'cmb',name:'Combined vowels',cards:J(CMB,vSay)},
+  {id:'let',name:'Basic letters',cards:[...tag('vow',J(VOW,vSay)),...tag('con',J(CON,cSay)),...tag('dbl',J(DBL,cSay)),...tag('cmb',J(CMB,vSay))]},
   {id:'s1',name:'Syllable chart 가–히',cards:S2(BL,BV)},
   {id:'s2',name:'Tense syllables 까–찌',cards:S2(TLI,BV)},
   {id:'s3',name:'Combined-vowel syllables',cards:S2(BL,CV)},
   {id:'fin',name:'Final consonants',cards:FIN.map(([g,m])=>({g,a:alts(g),m,say:g}))},
-  {id:'wrd',name:'First words',cards:WRD.map(([g,r,m,s,x])=>({g,a:[r,...(x||[]),[...g].map(rom).join('')],m,s,say:g}))},
-  {id:'kpop',name:'K-pop words',cards:KPOP.map(([g,r,m,s,x])=>({g,a:[r,...(x||[]),[...g].map(rom).join('')],m,s,say:g}))},
+  {id:'wrd',name:'First words',cards:WR(WRD)},
+  {id:'kpop',name:'K-pop words',cards:WR(KPOP)},
   {id:'wa',name:'Words A · TOPIK I core',cards:WD(VC.A)},
   {id:'wb',name:'Words B · toward TOPIK 3',cards:WD(VC.B)}
 ];
@@ -335,16 +373,31 @@ for(const d of DECKS)for(const c of d.cards){c.d=c.d||d.id;c.k=hex(c.kx||c.g);c.
 const SYN={},sk=c=>c.p+'|'+c.q.toLowerCase();
 for(const c of ALL)if(c.q)(SYN[sk(c)]||(SYN[sk(c)]=[])).push(c.g);
 for(const c of ALL)if(c.q)c.a=[...new Set([c.g,...SYN[sk(c)]])];
-const WORDS=ALL.filter(c=>c.q);
-let ST={},RUNS=[],TOUCH={},pendRuns=[],R=null,P={sel:['let'],size:'0',font:'sans',theme:'light',retype:false,auto:false,showr:false,stage:0};
+const WORDS=ALL.filter(c=>c.kx);
+// Typed meanings: case, punctuation, a leading "to/be/a/an/the" and a final s don't matter.
+const plain=s=>String(s).toLowerCase().replace(/['’.]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/^((to|be|a|an|the|its) )+(?=.)/,'').replace(/ /g,'').replace(/(..)s$/,'$1');
+// "older sister (said by women); x" gives each part with and without its brackets. Only the short hand-written lists use commas between meanings.
+const senses=c=>{const bare=c.q.replace(/\s*\([^)]*\)/g,'');return [...bare.split(c.kx?/;/:/[;,]/),bare,c.q,...c.q.split(';')].map(plain).filter(Boolean)};
+// The same spelling can be several words (배: boat, belly, pear), so any of their meanings counts.
+const SAME={};
+for(const c of ALL)if(c.q)(SAME[c.g]||(SAME[c.g]=[])).push(c);
+for(const c of ALL)if(c.q){
+  c.en=new Set(SAME[c.g].flatMap(senses));
+  c.also=[...new Set(SAME[c.g].filter(x=>x.kx&&c.kx&&x!==c).map(x=>x.q))];
+  c.ro=c.r[0]||roman(c.g,!/^(verb|adj|adv)/.test(c.p));
+  c.r=[...c.r,c.ro,[...c.g].map(rom).join('')].map(norm);
+}
+const gloss=c=>c.q.split(';')[0].replace(/\s*\([^)]*\)/g,'').trim();
+let ST={},RUNS=[],TOUCH={},pendRuns=[],R=null,P={sel:['let'],size:'0',font:'sans',theme:'light',dir:'en',retype:false,auto:false,showr:false,stage:0};
 const LKEY='hangul-drill-v1',PKEY='hangul-drill-prefs';
 function loadLocal(){
   try{const o=JSON.parse(localStorage.getItem(LKEY)||'null');if(o){ST=o.st||{};RUNS=o.runs||[];pendRuns=o.pend||[];for(const d in o.touch||{})TOUCH[d]=new Set(o.touch[d])}}catch(e){}
   try{const p=JSON.parse(localStorage.getItem(PKEY)||'null');if(p)P=Object.assign(P,p)}catch(e){}
-  P.sel=[...new Set((P.sel||[]).map(id=>['vow','con','dbl'].includes(id)?'let':id))].filter(id=>id==='weak'||DECKS.some(d=>d.id===id));if(!P.sel.length)P.sel=['let'];
+  P.sel=[...new Set((P.sel||[]).map(id=>['vow','con','dbl','cmb'].includes(id)?'let':id))].filter(id=>id==='weak'||DECKS.some(d=>d.id===id));if(!P.sel.length)P.sel=['let'];
   if(!['0','50','20'].includes(String(P.size)))P.size='0';P.size=String(P.size);
   if(!['sans','serif','hand'].includes(P.font))P.font='sans';
   if(P.theme!=='dark')P.theme='light';
+  if(P.dir!=='ko')P.dir='en';
 }
 function saveLocal(){
   const touch={};for(const d in TOUCH)touch[d]=[...TOUCH[d]];
@@ -390,13 +443,25 @@ function loadFont(k){
   const l=document.createElement('link');l.id='ff-'+k;l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?'+FONTS[k]+'&display=swap';
   document.head.appendChild(l);
 }
-function paint(g,cls,cap,hit){
+// Word cards run Korean → meaning, or meaning → Korean when Settings says so. want() is what the card asks you to type.
+const toEn=c=>!!c.q&&P.dir!=='ko',want=c=>toEn(c)?gloss(c):c.a[0];
+const right=(c,raw)=>toEn(c)?c.en.has(plain(raw))||/[;,/]/.test(raw)&&raw.split(/[;,/]/).map(plain).filter(Boolean).every(x=>c.en.has(x)):c.a.some(a=>norm(a)===norm(raw));
+function paint(g,cls,cap,hit,sub,rd){
   const card=$('card'),ch=[...g];
   card.className='card f-'+P.font+(cls?' '+cls:'');
   if(hit){void card.offsetWidth;card.classList.add('hit')}
   card.style.setProperty('--n',ch.length);
   $('cells').innerHTML=ch.map(x=>'<div class="cell"><span>'+esc(x)+'</span></div>').join('');
-  $('cap').textContent=cap||'';
+  $('cap').innerHTML=(rd?'<span class="ro">'+esc(rd)+'</span>':'')+(cap?'<span>'+esc(cap)+'</span>':'')+(sub?'<small>'+esc(sub)+'</small>':'');
+}
+// Draw the current card for its phase: meet (a new word with its meaning), ask, hit (a word you got right) or miss.
+// Word cards stack Hangul, reading, meaning; the reading waits until you've answered.
+function draw(hit){
+  const c=cur(),ph=R.ph;
+  if(ph==='ask'&&c.q&&!toEn(c)){
+    paint(' ','','',hit);
+    $('cells').innerHTML='<div class="qt'+(c.q.length>30?' lg':'')+'"><span>'+esc(c.q)+'</span><small>'+esc(c.p)+'</small></div>';
+  }else paint(c.g,(c.q?'w ':'')+(ph==='miss'?'no':''),ph==='ask'?'':c.q||c.a[0],hit,c.q?[ph==='meet'&&'new word',ph==='hit'&&'✓ right',c.p,ph!=='ask'&&c.hj].filter(Boolean).join(' · '):'',c.q&&(ph==='hit'||ph==='miss')?c.ro:'');
 }
 const cur=()=>CARD[R.ids[R.i]];
 const drilling=()=>R&&R.ph!=='done';
@@ -404,22 +469,28 @@ function focusAns(){if(drilling()&&$('pSet').hidden&&$('pProg').hidden&&$('pNote
 function startRun(ids,label){
   if(!ids.length){$('dmsg').textContent='Tick at least one deck that has cards in it.';return false}
   $('dmsg').textContent='';
-  R={ids:shuffle(ids.slice()),i:0,ok:0,miss:[],dts:{},t0:Date.now(),label,ph:'ask',cs:Date.now(),last:null};
+  R={ids:shuffle(ids.slice()),i:0,ok:0,miss:[],met:[],dts:{},t0:Date.now(),label,ph:'ask',cs:Date.now(),last:null};
   $('drill').classList.remove('done');
   $('fb').innerHTML='';
   show(false);
   return true;
 }
 function show(hit){
-  const c=cur();
-  paint(c.q?' ':c.g,c.q?'q':'','',hit);
-  if(c.q)$('cells').innerHTML='<div class="qt"><span>'+esc(c.q)+'</span><small>'+esc(c.p)+'</small></div>';
+  const c=cur(),meet=!!c.q&&!st(c)&&!(R.met||[]).includes(c.id);
+  R.ph=meet?'meet':'ask';R.cs=Date.now();
+  draw(hit);
   $('runname').textContent=R.label;
   $('count').textContent=(R.i+1)+' / '+R.ids.length;
   $('bar').style.width=(R.i/R.ids.length*100)+'%';
-  $('ans').value='';$('ans').placeholder=c.q?'type it in Korean':'romanization';$('err').textContent='';
-  $('typo').hidden=true;$('show').hidden=false;
-  R.ph='ask';R.cs=Date.now();
+  $('ans').value='';$('ans').placeholder=meet?'Enter for next':!c.q?'romanization':toEn(c)?'what does it mean?':'type it in Korean';$('err').textContent='';
+  $('typo').hidden=true;$('show').hidden=meet;$('go').textContent=meet?'Next':'Check';
+}
+// A new word shows its meaning first, unscored, then goes back in the run a few cards later to be asked.
+function met(){
+  const id=R.ids.splice(R.i,1)[0];
+  R.ids.splice(Math.min(R.i+3,R.ids.length),0,id);
+  (R.met||(R.met=[])).push(id);
+  $('fb').innerHTML='';show(false);
 }
 function why(c){
   if(c.h)return c.h;
@@ -430,7 +501,7 @@ function why(c){
 }
 function near(c,v){
   const ch=[...c.g];
-  if(ch.length!==1||!dec(c.g))return '';
+  if(c.q||ch.length!==1||!dec(c.g))return '';
   const [l,vv,t]=dec(c.g);
   if(!t||!TL[T[t]])return '';
   const lw=LR[l]+VR[vv]+TL[T[t]];
@@ -439,30 +510,42 @@ function near(c,v){
 function answer(){
   if(!drilling())return;
   const c=cur(),raw=$('ans').value,v=norm(raw);
+  if(R.ph==='meet'){met();return}
+  if(R.ph==='hit'){$('fb').innerHTML='';next(false);return}
   if(R.ph==='miss'){
-    if(P.retype&&!c.a.some(a=>norm(a)===v)){$('err').textContent='Type '+c.a[0]+' to go on';return}
+    if(P.retype&&!right(c,raw)){$('err').textContent='Type '+want(c)+' to go on';return}
     next(false);return;
   }
   if(!v){$('err').textContent='Type an answer first';return}
-  const ok=c.a.some(a=>norm(a)===v),dt=Math.min(Date.now()-R.cs,20000);
+  const ok=right(c,raw);
+  if(!ok&&toEn(c)&&(/[ㄱ-ㅣ가-힣]/.test(raw)||c.r.includes(v))){$('err').textContent='That’s how it’s read. Type what it means';return}
+  const dt=Math.min(Date.now()-R.cs,20000);
   R.last={id:c.id,prev:st(c)?st(c).slice():null,dt};
   record(c,ok,dt);
   if(ok){
     R.ok++;R.dts[c.id]=dt;
-    $('fb').innerHTML='<div class="ok-t">✓ '+esc(c.g)+(c.q?'':' '+esc(c.a[0]))+(c.m?' <span class="soft">· '+esc(c.m)+'</span>':'')+(c.q&&c.a.length>1?' <span class="soft">· also '+esc(c.a.filter(x=>x!==v).join(', '))+'</span>':'')+'</div>';
     if(P.auto)say(c.say);
-    pop();next(true);
+    pop();
+    if(c.q){
+      R.ph='hit';draw(true);
+      $('fb').innerHTML=(!toEn(c)&&c.a.length>1?'<div class="soft">Also right: '+esc(c.a.filter(x=>x!==v).join(', '))+'</div>':'')+twin(c);
+      $('ans').value='';$('ans').placeholder='Enter for next';$('show').hidden=true;$('go').textContent='Next';
+    }else{
+      $('fb').innerHTML='<div class="ok-t">✓ '+esc(c.g)+' '+esc(c.a[0])+(c.m?' <span class="soft">· '+esc(c.m)+'</span>':'')+'</div>';
+      next(true);
+    }
   }else{
     R.miss.push({id:c.id,t:raw});
     reveal(c,raw,near(c,v));
     if(P.auto)say(c.say);
   }
 }
+const twin=c=>c.q&&toEn(c)&&c.also.length?'<div class="soft">Same spelling, other words: '+esc(c.also.join(' / '))+'</div>':'';
 function reveal(c,raw,nr){
-  R.ph='miss';
-  paint(c.g,'no',c.q||c.a[0]);
-  $('fb').innerHTML=(raw.trim()?'<div class="err">You typed '+esc(raw.trim())+'</div>':'')+'<div>'+esc(why(c))+'</div>'+(nr?'<div>'+esc(nr)+'</div>':'')+(c.s?'<div class="soft">Said ['+esc(c.s)+']</div>':'')+(c.m?'<div class="soft">'+esc(c.m)+'</div>':'');
-  $('ans').value='';$('ans').placeholder=P.retype?'type '+c.a[0]:'Enter for next';
+  R.ph='miss';draw();
+  $('fb').innerHTML=(raw.trim()?'<div class="err">You typed '+esc(raw.trim())+'</div>':'')+'<div>'+esc(why(c))+'</div>'+(nr?'<div>'+esc(nr)+'</div>':'')+(c.s?'<div class="soft">Said ['+esc(c.s)+']</div>':'')+(c.m&&!c.q?'<div class="soft">'+esc(c.m)+'</div>':'')+twin(c);
+  $('ans').value='';$('ans').placeholder=P.retype?'type '+want(c):'Enter for next';
+  $('typo').textContent=toEn(c)?'Close enough? Count it right':'Typo? Count it right';
   $('typo').hidden=!raw.trim();$('show').hidden=true;
 }
 const calm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -484,7 +567,7 @@ function typo(){
   if(R.last.prev)ST[c.d][c.k]=R.last.prev;else delete ST[c.d][c.k];
   record(c,true,R.last.dt);
   R.miss=R.miss.filter(m=>m.id!==c.id);R.ok++;R.dts[c.id]=R.last.dt;
-  $('fb').innerHTML='<div class="ok-t">Counted as right: '+esc(c.g)+' '+esc(c.a[0])+'</div>';
+  $('fb').innerHTML='<div class="ok-t">Counted as right: '+esc(c.g)+' '+esc(c.q||c.a[0])+'</div>';
   next(true);
 }
 function finish(){
@@ -517,13 +600,13 @@ function updDecks(){
   for(const d of [...DECKS,{id:'weak',cards:wk}]){
     const cs=d.cards,m=cs.filter(c=>status(c)==='m').length;
     $('dc-'+d.id).textContent=d.id==='weak'?String(cs.length):m+'/'+cs.length;
-    $('dx-'+d.id).textContent=d.id==='weak'&&!cs.length?'Your misses from every deck land here':cs.slice(0,14).map(c=>c.g).join(' ');
+    $('dx-'+d.id).textContent=d.id==='weak'&&!cs.length?'Your misses from every deck land here':cs.slice(0,14).map(c=>c.g+(c.q?' '+gloss(c):'')).join(cs[0].q?' · ':' ');
   }
 }
 function renderProg(){
   const groups=DECKS.filter(d=>P.sel.includes(d.id)).map(d=>[d.name,d.cards]);
   if(P.sel.includes('weak'))groups.push(['Missed recently',weakCards()]);
-  $('grid').innerHTML=groups.map(([name,cs])=>'<div class="gt">'+esc(name)+' <span>'+cs.filter(c=>status(c)==='m').length+'/'+cs.length+'</span></div><div class="grid">'+cs.map(c=>'<button type="button" class="g '+status(c)+'" data-id="'+c.id+'" aria-label="'+esc(c.g)+'">'+esc(c.g)+(P.showr?'<small>'+esc(c.a[0])+'</small>':'')+'</button>').join('')+'</div>').join('');
+  $('grid').innerHTML=groups.map(([name,cs])=>'<div class="gt">'+esc(name)+' <span>'+cs.filter(c=>status(c)==='m').length+'/'+cs.length+'</span></div><div class="grid">'+cs.map(c=>'<button type="button" class="g '+status(c)+'" data-id="'+c.id+'" aria-label="'+esc(c.g)+'">'+esc(c.g)+(P.showr?'<small>'+esc(c.q||c.a[0])+'</small>':'')+'</button>').join('')+'</div>').join('');
   const mas=ALL.filter(c=>status(c)==='m').length,wk=weakCards().length;
   const wm=WORDS.filter(c=>status(c)==='m').length,dn=ALL.filter(c=>status(c)==='m'&&due(c)).length;
   $('msum').textContent=mas+' of '+ALL.length+' cards mastered'+(wk?' · '+wk+' missed lately':'')+(dn?' · '+dn+' due for review':'');
@@ -702,7 +785,8 @@ for(const s of document.querySelectorAll('.seg'))s.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const k=s.dataset.k;P[k]=b.dataset.v;setSeg(k);savePrefs();
   if(k==='theme')applyTheme();
-  if(k==='font'){loadFont(P.font);if(drilling())paint(cur().g,R.ph==='miss'?'no':'',R.ph==='miss'?cur().a[0]:'')}
+  if(k==='font'){loadFont(P.font);if(drilling())draw()}
+  if(k==='dir'&&drilling()&&(R.ph==='ask'||R.ph==='meet'))show(false);
 });
 for(const id of ['retype','auto','showr'])$(id).addEventListener('change',e=>{P[id]=e.target.checked;savePrefs();if(id==='showr')renderProg()});
 $('grid').addEventListener('click',e=>{
@@ -713,14 +797,14 @@ $('grid').addEventListener('click',e=>{
 
 function boot(hot){
   loadLocal();
-  setSeg('size');setSeg('font');setSeg('theme');applyTheme();loadFont(P.font);
+  setSeg('size');setSeg('font');setSeg('dir');setSeg('theme');applyTheme();loadFont(P.font);
   $('retype').checked=!!P.retype;$('auto').checked=!!P.auto;$('showr').checked=!!P.showr;
   buildDecks();buildStages();buildNotes();refresh();
   const h=hot&&hot.R;
   if(h&&Array.isArray(h.ids)&&h.ids.length&&h.ids.every(id=>CARD[id])){
     R=h;
     if(R.ph==='done'){results();$('drill').classList.add('done')}
-    else{if(R.ph==='miss')R.i++;if(R.i>=R.ids.length)finish();else show(false)}
+    else{if(R.ph==='miss'||R.ph==='hit')R.i++;if(R.i>=R.ids.length)finish();else show(false)}
   }else if(!startRun(choose(poolIds(),+P.size),runLabel())){P.sel=['let'];startRun(choose(poolIds(),+P.size),runLabel())}
   if(window.top===window.self)focusAns();
   if(window.claude?.use)window.claude.use('tts').then(t=>{TTS=t||null}).catch(()=>{});
