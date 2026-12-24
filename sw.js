@@ -1,7 +1,7 @@
 // Offline cache for Master Hangul. Only touches caches named master-hangul-*,
 // since other apps on the same github.io origin share this cache storage.
 const CACHE = 'master-hangul-v7';  // bump when an icon changes: icons and fonts are served cache-first
-const CORE = ['./', './index.html', './vocab.js', './notes.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+const CORE = ['./', './index.html', './vocab.js', './pics.js', './notes.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -28,7 +28,7 @@ self.addEventListener('fetch', e => {
     );
     return;
   }
-  // The app's own scripts and manifest (vocab.js, notes.js): also network first, so a new
+  // The app's own scripts and manifest (vocab.js, pics.js, notes.js): also network first, so a new
   // version shows on the next open; the cached copy is used offline.
   if (url.origin === location.origin && /\.(js|webmanifest)$/.test(url.pathname)) {
     e.respondWith(
