@@ -39,8 +39,8 @@ button{min-height:44px;padding:0 18px;border:1.5px solid var(--line);border-radi
 
 <style>
 claude-header{display:flex;align-items:center;gap:6px;padding:8px 0}
-.rn{flex:1;min-width:0;display:flex;gap:8px;font-size:15px;color:var(--soft);white-space:nowrap}
-#runname{overflow:hidden;text-overflow:ellipsis}#count{flex:none}
+.rn{flex:1;min-width:0;display:flex;gap:8px;align-items:center;font-size:15px;color:var(--soft)}
+#runname{overflow:hidden;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}#count{flex:none;white-space:nowrap}
 .tb{width:44px;padding:0;display:grid;place-items:center;flex:none}
 .tb svg{width:20px;height:20px}
 .tb[aria-expanded=true]{border-color:var(--pink);color:var(--pink)}
@@ -88,7 +88,7 @@ claude-header{display:flex;align-items:center;gap:6px;padding:8px 0}
 <div id="dl" class="dlist"></div>
 <h2>Options</h2>
 <div class="lbl">Cards per run</div>
-<div class="seg" data-k="size"><button type="button" data-v="0">All</button><button type="button" data-v="50">50</button><button type="button" data-v="40">40</button><button type="button" data-v="20">20</button></div>
+<div class="seg" data-k="size"><button type="button" data-v="0">All</button><button type="button" data-v="50">50</button><button type="button" data-v="20">20</button></div>
 <div class="lbl">Word cards: you type the</div>
 <div class="seg" data-k="dir"><button type="button" data-v="en">English meaning</button><button type="button" data-v="ko">Korean word</button></div>
 <div class="lbl">Letter style</div>
@@ -217,10 +217,15 @@ claude-header{display:flex;align-items:center;gap:6px;padding:8px 0}
 .cap:empty{display:none}
 .cap small{display:block;font-size:14px;font-weight:400;line-height:1.4;color:var(--soft)}
 .card.w{--cw:min(calc(var(--s) * .8),calc((min(560px,100vw - 32px) - 20px) / var(--n)))}
-.card.w .cap{display:grid;align-content:center;gap:2px;min-height:78px;font-size:21px;font-weight:400;max-width:min(400px,100vw - 64px);padding:0 8px 6px;text-wrap:balance}
+.card.w .cap{display:grid;align-content:center;gap:2px;min-height:62px;font-size:21px;font-weight:400;max-width:min(400px,100vw - 64px);padding:0 8px 6px;text-wrap:balance}
 .card.w:not(.no) .cap{color:var(--pink)}
-.card.w .cap small{font-size:12px}
 .card.w .cap .ro{font-size:18px;color:var(--soft)}
+.card.w .cap .ro small{display:inline;font-size:12px}
+.card.x .cap{min-height:104px}
+.card.w .ex{min-height:0;margin-top:5px;padding:0;border:0;border-radius:8px;background:none;color:var(--ink);font-size:17px;font-weight:400;line-height:1.35;text-wrap:balance}
+.card.w .ex b{font-weight:400;color:var(--pink)}.card.no .ex b{color:var(--red)}
+.card.w .ex small{font-size:13px}
+@media (pointer:coarse){.card.x{--cw:min(calc(var(--s) * .7),calc((min(560px,100vw - 32px) - 20px) / var(--n)))}}
 .spk{position:absolute;top:2px;right:2px;width:44px;padding:0;border:0;background:transparent;color:var(--soft);display:grid;place-items:center;z-index:1}
 .spk svg{width:22px;height:22px}
 #f{display:flex;gap:8px;width:100%;max-width:420px}
@@ -353,9 +358,9 @@ const WD=rows=>rows.map(([kx,g,q,p,hj],i)=>({g,q,p,hj,a:[g],m:q+(hj?' · '+hj:''
 const WR=rows=>rows.map(([g,r,q,s,x])=>({g,q,p:'',a:[g],m:q,s,r:[r,...(x||[])],say:g}));
 const S2=(ls,vs)=>ls.flatMap(l=>vs.map(v=>{const g=syl(l,v);return {g,a:alts(g),say:g}}));
 const tag=(d,cs)=>cs.map(c=>(c.d=d,c));
-// First words are the starter picks from Words A (VOCAB.first): the same cards, so progress counts in both decks, and they lead the new words in both.
-const WA=tag('wa',WD(VC.A)),FW=WA.filter(c=>(VC.first||[]).includes(c.kx));
-for(const c of FW)c.n-=WA.length;
+// Starter decks (VOCAB.starters) are picks from Words A: the same cards, so progress counts in both, plus an example each. Their order leads the new words in Words A too.
+const WA=tag('wa',WD(VC.A)),SD=(VC.starters||[]).map(([name,rows])=>({name,cards:rows.map(([id,...ex])=>Object.assign(WA.find(c=>c.kx===id),{ex}))}));
+SD.flatMap(d=>d.cards).forEach((c,i)=>{c.n=i-WA.length});
 const DECKS=[
   // One deck in the app; each card keeps its old store id (c.d) so saved progress still lines up.
   {id:'let',name:'Basic letters',cards:[...tag('vow',J(VOW,vSay)),...tag('con',J(CON,cSay)),...tag('dbl',J(DBL,cSay)),...tag('cmb',J(CMB,vSay))]},
@@ -363,7 +368,7 @@ const DECKS=[
   {id:'s2',name:'Tense syllables 까–찌',cards:S2(TLI,BV)},
   {id:'s3',name:'Combined-vowel syllables',cards:S2(BL,CV)},
   {id:'fin',name:'Final consonants',cards:FIN.map(([g,m])=>({g,a:alts(g),m,say:g}))},
-  {id:'wrd',name:'First words · TOPIK I starter',cards:FW},
+  ...SD.map((d,i)=>({id:'f'+(i+1),name:'TOPIK 1 starter '+(i+1)+' · '+d.name,cards:d.cards})),
   {id:'kpop',name:'K-pop words',cards:WR(KPOP)},
   {id:'wa',name:'Words A · TOPIK I core',cards:WA},
   {id:'wb',name:'Words B · toward TOPIK 3',cards:WD(VC.B)}
@@ -394,17 +399,15 @@ let ST={},RUNS=[],TOUCH={},pendRuns=[],R=null,P={sel:['let'],size:'0',font:'sans
 const LKEY='hangul-drill-v1',PKEY='hangul-drill-prefs';
 function loadLocal(){
   try{const o=JSON.parse(localStorage.getItem(LKEY)||'null');if(o){ST=o.st||{};RUNS=o.runs||[];pendRuns=o.pend||[];for(const d in o.touch||{})TOUCH[d]=new Set(o.touch[d])}}catch(e){}
-  // The first version of First words had its own cards (coffee, hello, ...): move each record to the same word in Words A or B.
+  // The old First words deck (id wrd) had its own cards (coffee, hello, ...): move each record to the same word in Words A or B.
   for(const k in ST.wrd||{}){
     const g=k.split('_').map(h=>String.fromCodePoint(parseInt(h,16))).join(''),c=WORDS.find(c=>c.g===g);
     if(c&&!st(c)){(ST[c.d]||(ST[c.d]={}))[c.k]=ST.wrd[k];(TOUCH[c.d]||(TOUCH[c.d]=new Set())).add(c.k)}
   }
   delete ST.wrd;delete TOUCH.wrd;
   try{const p=JSON.parse(localStorage.getItem(PKEY)||'null');if(p)P=Object.assign(P,p)}catch(e){}
-  P.sel=[...new Set((P.sel||[]).map(id=>['vow','con','dbl','cmb'].includes(id)?'let':id))].filter(id=>id==='weak'||DECKS.some(d=>d.id===id));if(!P.sel.length)P.sel=['let'];
-  if(!['0','50','40','20'].includes(String(P.size)))P.size='0';P.size=String(P.size);
-  // First words run 40 at a time: once, move a saved 20 (or the "All" from when the deck was small) up to that.
-  if(P.fw!==2){if(P.sel.includes('wrd')&&(P.size==='20'||P.size==='0'&&!P.fw))P.size='40';P.fw=2}
+  P.sel=[...new Set((P.sel||[]).map(id=>['vow','con','dbl','cmb'].includes(id)?'let':id==='wrd'?'f1':id))].filter(id=>id==='weak'||DECKS.some(d=>d.id===id));if(!P.sel.length)P.sel=['let'];
+  if(!['0','50','20'].includes(String(P.size)))P.size=String(P.size)==='40'?'20':'0';P.size=String(P.size);
   if(!['sans','serif','hand'].includes(P.font))P.font='sans';
   if(P.theme!=='dark')P.theme='light';
   if(P.dir!=='ko')P.dir='en';
@@ -456,16 +459,17 @@ function loadFont(k){
 // Word cards run Korean → meaning, or meaning → Korean when Settings says so. want() is what the card asks you to type.
 const toEn=c=>!!c.q&&P.dir!=='ko',want=c=>toEn(c)?gloss(c):c.a[0];
 const right=(c,raw)=>toEn(c)?c.en.has(plain(raw))||/[;,/]/.test(raw)&&raw.split(/[;,/]/).map(plain).filter(Boolean).every(x=>c.en.has(x)):c.a.some(a=>norm(a)===norm(raw));
-function paint(g,cls,cap,hit,sub,rd){
+function paint(g,cls,cap,hit,sub,rd,ex){
   const card=$('card'),ch=[...g];
   card.className='card f-'+P.font+(cls?' '+cls:'');
   if(hit){void card.offsetWidth;card.classList.add('hit')}
   card.style.setProperty('--n',ch.length);
   $('cells').innerHTML=ch.map(x=>'<div class="cell"><span>'+esc(x)+'</span></div>').join('');
-  $('cap').innerHTML=(rd?'<span class="ro">'+esc(rd)+'</span>':'')+(cap?'<span>'+esc(cap)+'</span>':'')+(sub?'<small>'+esc(sub)+'</small>':'');
+  $('cap').innerHTML=(rd||sub?'<span class="ro">'+esc(rd||'')+(sub?' <small>'+esc(sub)+'</small>':'')+'</span>':'')+(cap?'<span>'+esc(cap)+'</span>':'')
+    +(ex?'<button type="button" class="ex" data-say="'+esc(ex[0].replace(/[\[\]]/g,''))+'">'+esc(ex[0]).replace(/\[(.+?)\]/,'<b>$1</b>')+'<small>'+esc(ex[1])+'</small></button>':'');
 }
 // Draw the current card for its phase: meet (a new word with its meaning), ask, hit (a word you got right) or miss.
-// Word cards stack Hangul, reading, meaning; the reading waits until you've answered.
+// Word cards stack Hangul, reading, meaning, example; the reading waits until you've answered.
 // Lines break between meanings, not inside a short one.
 const keep=q=>q.split('; ').map(x=>x.length>20?x:x.replace(/ /g,'\u00a0')).join('; ');
 function draw(hit){
@@ -473,7 +477,8 @@ function draw(hit){
   if(ph==='ask'&&c.q&&!toEn(c)){
     paint(' ','','',hit);
     $('cells').innerHTML='<div class="qt'+(c.q.length>30?' lg':'')+'"><span>'+esc(keep(c.q))+'</span><small>'+esc(c.p)+'</small></div>';
-  }else paint(c.g,(c.q?'w ':'')+(ph==='miss'?'no':''),ph==='ask'?'':c.q?keep(c.q):c.a[0],hit,c.q?[ph==='meet'&&'new word',ph==='hit'&&'✓ right',c.p,ph!=='ask'&&c.hj].filter(Boolean).join(' · '):'',c.q&&(ph==='hit'||ph==='miss')?c.ro:'');
+  }else paint(c.g,(c.q?'w ':'')+(c.ex?'x ':'')+(ph==='miss'?'no':''),ph==='ask'?'':c.q?keep(c.q):c.a[0],hit,
+    c.q?[ph==='meet'&&'new word',ph==='hit'&&'✓ right',c.p,ph!=='ask'&&c.hj].filter(Boolean).join(' · '):'',c.q&&(ph==='hit'||ph==='miss')?c.ro:'',ph!=='ask'&&c.ex);
 }
 const cur=()=>CARD[R.ids[R.i]];
 const drilling=()=>R&&R.ph!=='done';
@@ -481,7 +486,9 @@ function focusAns(){if(drilling()&&$('pSet').hidden&&$('pProg').hidden&&$('pNote
 function startRun(ids,label){
   if(!ids.length){$('dmsg').textContent='Tick at least one deck that has cards in it.';return false}
   $('dmsg').textContent='';
-  R={ids:shuffle(ids.slice()),i:0,ok:0,miss:[],met:[],dts:{},t0:Date.now(),label,ph:'ask',cs:Date.now(),last:null};
+  // Everything is shuffled except new words, which keep their list order (scene by scene in the starter decks).
+  const isNew=id=>!!CARD[id].q&&!st(CARD[id]),mix=shuffle(ids.slice()),nw=mix.filter(isNew).sort((a,b)=>(CARD[a].n||0)-(CARD[b].n||0));
+  R={ids:mix.map(id=>isNew(id)?nw.shift():id),i:0,ok:0,miss:[],met:[],dts:{},t0:Date.now(),label,ph:'ask',cs:Date.now(),last:null};
   $('drill').classList.remove('done');
   $('fb').innerHTML='';
   show(false);
@@ -755,6 +762,8 @@ if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout
 $('f').addEventListener('submit',e=>{e.preventDefault();answer()});
 $('ans').addEventListener('input',()=>{if(R&&R.ph==='ask')$('err').textContent=''});
 $('say').addEventListener('click',()=>{if(drilling())say(cur().say);focusAns()});
+$('cap').addEventListener('pointerdown',e=>{if(document.activeElement===$('ans'))e.preventDefault()});
+$('cap').addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){say(b.dataset.say);focusAns()}});
 $('show').addEventListener('click',()=>{
   if(!R||R.ph!=='ask')return;
   const c=cur();R.last=null;record(c,false,0);R.miss.push({id:c.id,t:''});reveal(c,'','');focusAns();
@@ -777,7 +786,7 @@ $('stages').addEventListener('click',e=>{
   if(b.dataset.go!=null){
     const s=STAGES[+b.dataset.go];P.sel=(s.decks||[]).slice();
     const n=DECKS.filter(d=>P.sel.includes(d.id)).reduce((a,d)=>a+d.cards.length,0);
-    if(P.size==='0'&&n>100){P.size=P.sel.includes('wrd')?'40':P.sel.some(id=>id==='wa'||id==='wb')?'20':'50';setSeg('size')}
+    if(P.size==='0'&&n>100){P.size=P.sel.some(id=>id==='wa'||id==='wb')?'20':'50';setSeg('size')}
     savePrefs();buildDecks();updDecks();
     if(startRun(choose(poolIds(),+P.size),runLabel())){toggle('pNotes');focusAns()}
   }
@@ -788,7 +797,6 @@ $('start').addEventListener('click',()=>{
 $('dl').addEventListener('change',e=>{
   const d=e.target.dataset.d;if(!d)return;
   P.sel=P.sel.filter(x=>x!==d);if(e.target.checked)P.sel.push(d);
-  if(e.target.checked&&d==='wrd'&&P.size!=='50'){P.size='40';setSeg('size')}
   if(e.target.checked&&(d==='wa'||d==='wb')&&P.size==='0'){P.size='20';setSeg('size')}
   $('dmsg').textContent='';savePrefs();
 });
