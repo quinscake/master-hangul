@@ -88,7 +88,7 @@ claude-header{display:flex;align-items:center;gap:6px;padding:8px 0}
 <div id="dl" class="dlist"></div>
 <h2>Options</h2>
 <div class="lbl">Cards per run</div>
-<div class="seg" data-k="size"><button type="button" data-v="0">All</button><button type="button" data-v="50">50</button><button type="button" data-v="20">20</button></div>
+<div class="seg" data-k="size"><button type="button" data-v="0">All</button><button type="button" data-v="50">50</button><button type="button" data-v="40">40</button><button type="button" data-v="20">20</button></div>
 <div class="lbl">Word cards: you type the</div>
 <div class="seg" data-k="dir"><button type="button" data-v="en">English meaning</button><button type="button" data-v="ko">Korean word</button></div>
 <div class="lbl">Letter style</div>
@@ -402,9 +402,9 @@ function loadLocal(){
   delete ST.wrd;delete TOUCH.wrd;
   try{const p=JSON.parse(localStorage.getItem(PKEY)||'null');if(p)P=Object.assign(P,p)}catch(e){}
   P.sel=[...new Set((P.sel||[]).map(id=>['vow','con','dbl','cmb'].includes(id)?'let':id))].filter(id=>id==='weak'||DECKS.some(d=>d.id===id));if(!P.sel.length)P.sel=['let'];
-  if(!['0','50','20'].includes(String(P.size)))P.size='0';P.size=String(P.size);
-  // First words grew from 44 cards to 100: switch a saved "All" to 20 a run, once.
-  if(!P.fw){P.fw=1;if(P.sel.includes('wrd')&&P.size==='0')P.size='20'}
+  if(!['0','50','40','20'].includes(String(P.size)))P.size='0';P.size=String(P.size);
+  // First words run 40 at a time: once, move a saved 20 (or the "All" from when the deck was small) up to that.
+  if(P.fw!==2){if(P.sel.includes('wrd')&&(P.size==='20'||P.size==='0'&&!P.fw))P.size='40';P.fw=2}
   if(!['sans','serif','hand'].includes(P.font))P.font='sans';
   if(P.theme!=='dark')P.theme='light';
   if(P.dir!=='ko')P.dir='en';
@@ -777,7 +777,7 @@ $('stages').addEventListener('click',e=>{
   if(b.dataset.go!=null){
     const s=STAGES[+b.dataset.go];P.sel=(s.decks||[]).slice();
     const n=DECKS.filter(d=>P.sel.includes(d.id)).reduce((a,d)=>a+d.cards.length,0);
-    if(P.size==='0'&&n>100){P.size=P.sel.some(id=>id==='wa'||id==='wb')?'20':'50';setSeg('size')}
+    if(P.size==='0'&&n>100){P.size=P.sel.includes('wrd')?'40':P.sel.some(id=>id==='wa'||id==='wb')?'20':'50';setSeg('size')}
     savePrefs();buildDecks();updDecks();
     if(startRun(choose(poolIds(),+P.size),runLabel())){toggle('pNotes');focusAns()}
   }
@@ -788,7 +788,8 @@ $('start').addEventListener('click',()=>{
 $('dl').addEventListener('change',e=>{
   const d=e.target.dataset.d;if(!d)return;
   P.sel=P.sel.filter(x=>x!==d);if(e.target.checked)P.sel.push(d);
-  if(e.target.checked&&['wrd','wa','wb'].includes(d)&&P.size==='0'){P.size='20';setSeg('size')}
+  if(e.target.checked&&d==='wrd'&&P.size!=='50'){P.size='40';setSeg('size')}
+  if(e.target.checked&&(d==='wa'||d==='wb')&&P.size==='0'){P.size='20';setSeg('size')}
   $('dmsg').textContent='';savePrefs();
 });
 for(const s of document.querySelectorAll('.seg'))s.addEventListener('click',e=>{
