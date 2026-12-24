@@ -422,7 +422,7 @@ function record(c,ok,dt){
   const n=[s[0]+1,s[1]+(ok?1:0),(s[2]+(ok?'1':'0')).slice(-6),ok?(s[3]?Math.round(s[3]*.7+dt*.3):dt):s[3],Date.now()];
   (ST[c.d]||(ST[c.d]={}))[c.k]=n;
   (TOUCH[c.d]||(TOUCH[c.d]=new Set())).add(c.k);
-  dirty.add(c.d);
+  dirty.add(c.d);saveLocal();
 }
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}

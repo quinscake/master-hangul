@@ -4,7 +4,7 @@ A flashcard drill for learning to read Korean Hangul. Letter and syllable cards 
 
 **Open it:** https://quinscake.github.io/master-hangul/
 
-**On a phone:** open the link, then Share → Add to Home Screen (iPhone) or ⋮ → Install app / Add to Home screen (Android). After the first visit it works offline. Progress is saved on the device.
+**On a phone:** open the link, then Share → Add to Home Screen (iPhone) or ⋮ → Install app / Add to Home screen (Android). After the first visit it works offline. Progress is saved on the device after every answer.
 
 ## Decks
 
