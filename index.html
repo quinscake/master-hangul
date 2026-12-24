@@ -343,7 +343,6 @@ const CON=[['ㄱ','g'],['ㄴ','n'],['ㄷ','d'],['ㄹ','r','l'],['ㅁ','m'],['ㅂ
 const DBL=[['ㄲ','kk'],['ㄸ','tt'],['ㅃ','pp'],['ㅆ','ss'],['ㅉ','jj']];
 const CMB=[['ㅐ','ae'],['ㅒ','yae'],['ㅔ','e'],['ㅖ','ye'],['ㅘ','wa'],['ㅙ','wae'],['ㅚ','oe'],['ㅝ','wo','weo'],['ㅞ','we'],['ㅟ','wi'],['ㅢ','ui','eui']];
 const FIN=[['밥','rice, a meal'],['집','house'],['입','mouth'],['앞','front'],['숲','forest'],['값','price'],['물','water'],['말','horse; words'],['발','foot'],['달','moon'],['별','star'],['길','road'],['술','alcohol'],['산','mountain'],['문','door'],['눈','eye; snow'],['손','hand'],['돈','money'],['밤','night'],['몸','body'],['곰','bear'],['잠','sleep'],['삶','life'],['강','river'],['방','room'],['빵','bread'],['공','ball'],['옷','clothes'],['맛','taste'],['꽃','flower'],['빛','light'],['낮','daytime'],['밭','field'],['밑','bottom'],['국','soup'],['책','book'],['떡','rice cake'],['약','medicine'],['밖','outside'],['닭','chicken'],['흙','soil']];
-const WRD=[['커피','keopi','coffee'],['택시','taeksi','taxi'],['바나나','banana','banana'],['피자','pija','pizza'],['버스','beoseu','bus'],['호텔','hotel','hotel'],['카메라','kamera','camera'],['라디오','radio','radio'],['컴퓨터','keompyuteo','computer'],['햄버거','haembeogeo','hamburger'],['아이스크림','aiseukeurim','ice cream'],['콜라','kolla','cola'],['초콜릿','chokollit','chocolate','초콜릳'],['로켓','roket','rocket','로켇'],['우유','uyu','milk'],['사과','sagwa','apple'],['김치','gimchi','kimchi','',['kimchi']],['비빔밥','bibimbap','bibimbap','비빔빱'],['서울','seoul','Seoul'],['한국','hanguk','Korea'],['한국어','hangugeo','Korean (the language)','한구거'],['사람','saram','person'],['사랑','sarang','love'],['친구','chingu','friend'],['엄마','eomma','mom'],['아빠','appa','dad'],['고양이','goyangi','cat'],['강아지','gangaji','puppy'],['학교','hakgyo','school','학꾜'],['대학교','daehakgyo','university','대학꾜'],['화장실','hwajangsil','restroom'],['지하철','jihacheol','subway'],['비행기','bihaenggi','airplane'],['우주','uju','space, the universe'],['위성','wiseong','satellite'],['부엌','bueok','kitchen','부억'],['네','ne','yes'],['아니요','aniyo','no'],['주세요','juseyo','please give me'],['안녕하세요','annyeonghaseyo','hello'],['감사합니다','gamsahamnida','thank you','감사함니다',['gamsahabnida']],['좋아요','joayo','good; I like it','조아요',['johayo']],['맛있어요','masisseoyo','it’s delicious','마시써요',['matisseoyo']],['괜찮아요','gwaenchanayo','it’s okay','괜차나요',['gwaenchanhayo']]];
 const KPOP=[['사랑해','saranghae','I love you'],['오빠','oppa','older brother (said by women)'],['언니','eonni','older sister (said by women)'],['형','hyeong','older brother (said by men)'],['누나','nuna','older sister (said by men)'],['막내','mangnae','the youngest member','망내'],['대박','daebak','awesome, jackpot'],['파이팅','paiting','you can do it'],['노래','norae','song'],['가수','gasu','singer'],['춤','chum','dance'],['무대','mudae','stage'],['팬','paen','fan'],['앨범','aelbeom','album'],['콘서트','konseoteu','concert'],['아이돌','aidol','idol'],['컴백','keombaek','comeback'],['데뷔','debwi','debut'],['응원봉','eungwonbong','lightstick'],['최애','choeae','bias, your favorite member'],['한류','hallyu','the Korean wave','할류'],['케이팝','keipap','K-pop'],['뮤직비디오','myujikbidio','music video'],['귀여워','gwiyeowo','so cute'],['예뻐','yeppeo','pretty'],['멋있어','meosisseo','so cool','머시써',['meotisseo']],['안녕','annyeong','hi; bye'],['고마워','gomawo','thanks (casual)'],['미안해','mianhae','sorry (casual)'],['진짜','jinjja','really'],['어떡해','eotteokae','what do I do?','어떠캐']];
 const vSay=g=>syl(11,V.indexOf(g)),cSay=g=>g==='ㅇ'?syl(11,0,21):syl(L.indexOf(g),0);
 const J=(list,sf)=>list.map(([g,...a])=>({g,a,say:sf(g),h:HINT[g]}));
@@ -354,6 +353,9 @@ const WD=rows=>rows.map(([kx,g,q,p,hj],i)=>({g,q,p,hj,a:[g],m:q+(hj?' · '+hj:''
 const WR=rows=>rows.map(([g,r,q,s,x])=>({g,q,p:'',a:[g],m:q,s,r:[r,...(x||[])],say:g}));
 const S2=(ls,vs)=>ls.flatMap(l=>vs.map(v=>{const g=syl(l,v);return {g,a:alts(g),say:g}}));
 const tag=(d,cs)=>cs.map(c=>(c.d=d,c));
+// First words are the starter picks from Words A (VOCAB.first): the same cards, so progress counts in both decks, and they lead the new words in both.
+const WA=tag('wa',WD(VC.A)),FW=WA.filter(c=>(VC.first||[]).includes(c.kx));
+for(const c of FW)c.n-=WA.length;
 const DECKS=[
   // One deck in the app; each card keeps its old store id (c.d) so saved progress still lines up.
   {id:'let',name:'Basic letters',cards:[...tag('vow',J(VOW,vSay)),...tag('con',J(CON,cSay)),...tag('dbl',J(DBL,cSay)),...tag('cmb',J(CMB,vSay))]},
@@ -361,21 +363,21 @@ const DECKS=[
   {id:'s2',name:'Tense syllables 까–찌',cards:S2(TLI,BV)},
   {id:'s3',name:'Combined-vowel syllables',cards:S2(BL,CV)},
   {id:'fin',name:'Final consonants',cards:FIN.map(([g,m])=>({g,a:alts(g),m,say:g}))},
-  {id:'wrd',name:'First words',cards:WR(WRD)},
+  {id:'wrd',name:'First words · TOPIK I starter',cards:FW},
   {id:'kpop',name:'K-pop words',cards:WR(KPOP)},
-  {id:'wa',name:'Words A · TOPIK I core',cards:WD(VC.A)},
+  {id:'wa',name:'Words A · TOPIK I core',cards:WA},
   {id:'wb',name:'Words B · toward TOPIK 3',cards:WD(VC.B)}
 ];
 const CARD={},ALL=[];
-for(const d of DECKS)for(const c of d.cards){c.d=c.d||d.id;c.k=hex(c.kx||c.g);c.id=c.d+':'+c.k;CARD[c.id]=c;ALL.push(c)}
+for(const d of DECKS)for(const c of d.cards){if(c.id)continue;c.d=c.d||d.id;c.k=hex(c.kx||c.g);c.id=c.d+':'+c.k;CARD[c.id]=c;ALL.push(c)}
 
 // Word cards with the same English and part of speech accept each other's Korean.
 const SYN={},sk=c=>c.p+'|'+c.q.toLowerCase();
 for(const c of ALL)if(c.q)(SYN[sk(c)]||(SYN[sk(c)]=[])).push(c.g);
 for(const c of ALL)if(c.q)c.a=[...new Set([c.g,...SYN[sk(c)]])];
 const WORDS=ALL.filter(c=>c.kx);
-// Typed meanings: case, punctuation, a leading "to/be/a/an/the" and a final s don't matter.
-const plain=s=>String(s).toLowerCase().replace(/['’.]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/^((to|be|a|an|the|its) )+(?=.)/,'').replace(/ /g,'').replace(/(..)s$/,'$1');
+// Typed meanings: case, punctuation, a leading "to/be/a/an/the" and a final s don't matter, and "don't know" is "not know".
+const plain=s=>String(s).toLowerCase().replace(/['’.]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/\b(do|does|is|are|am)(nt| not| no)\b/g,'not').replace(/\bcant\b/g,'cannot').replace(/^((to|be|a|an|the|its) )+(?=.)/,'').replace(/ /g,'').replace(/(..)s$/,'$1');
 // "older sister (said by women); x" gives each part with and without its brackets. Only the short hand-written lists use commas between meanings.
 const senses=c=>{const bare=c.q.replace(/\s*\([^)]*\)/g,'');return [...bare.split(c.kx?/;/:/[;,]/),bare,c.q,...c.q.split(';')].map(plain).filter(Boolean)};
 // The same spelling can be several words (배: boat, belly, pear), so any of their meanings counts.
@@ -392,9 +394,17 @@ let ST={},RUNS=[],TOUCH={},pendRuns=[],R=null,P={sel:['let'],size:'0',font:'sans
 const LKEY='hangul-drill-v1',PKEY='hangul-drill-prefs';
 function loadLocal(){
   try{const o=JSON.parse(localStorage.getItem(LKEY)||'null');if(o){ST=o.st||{};RUNS=o.runs||[];pendRuns=o.pend||[];for(const d in o.touch||{})TOUCH[d]=new Set(o.touch[d])}}catch(e){}
+  // The first version of First words had its own cards (coffee, hello, ...): move each record to the same word in Words A or B.
+  for(const k in ST.wrd||{}){
+    const g=k.split('_').map(h=>String.fromCodePoint(parseInt(h,16))).join(''),c=WORDS.find(c=>c.g===g);
+    if(c&&!st(c)){(ST[c.d]||(ST[c.d]={}))[c.k]=ST.wrd[k];(TOUCH[c.d]||(TOUCH[c.d]=new Set())).add(c.k)}
+  }
+  delete ST.wrd;delete TOUCH.wrd;
   try{const p=JSON.parse(localStorage.getItem(PKEY)||'null');if(p)P=Object.assign(P,p)}catch(e){}
   P.sel=[...new Set((P.sel||[]).map(id=>['vow','con','dbl','cmb'].includes(id)?'let':id))].filter(id=>id==='weak'||DECKS.some(d=>d.id===id));if(!P.sel.length)P.sel=['let'];
   if(!['0','50','20'].includes(String(P.size)))P.size='0';P.size=String(P.size);
+  // First words grew from 44 cards to 100: switch a saved "All" to 20 a run, once.
+  if(!P.fw){P.fw=1;if(P.sel.includes('wrd')&&P.size==='0')P.size='20'}
   if(!['sans','serif','hand'].includes(P.font))P.font='sans';
   if(P.theme!=='dark')P.theme='light';
   if(P.dir!=='ko')P.dir='en';
@@ -456,12 +466,14 @@ function paint(g,cls,cap,hit,sub,rd){
 }
 // Draw the current card for its phase: meet (a new word with its meaning), ask, hit (a word you got right) or miss.
 // Word cards stack Hangul, reading, meaning; the reading waits until you've answered.
+// Lines break between meanings, not inside a short one.
+const keep=q=>q.split('; ').map(x=>x.length>20?x:x.replace(/ /g,'\u00a0')).join('; ');
 function draw(hit){
   const c=cur(),ph=R.ph;
   if(ph==='ask'&&c.q&&!toEn(c)){
     paint(' ','','',hit);
-    $('cells').innerHTML='<div class="qt'+(c.q.length>30?' lg':'')+'"><span>'+esc(c.q)+'</span><small>'+esc(c.p)+'</small></div>';
-  }else paint(c.g,(c.q?'w ':'')+(ph==='miss'?'no':''),ph==='ask'?'':c.q||c.a[0],hit,c.q?[ph==='meet'&&'new word',ph==='hit'&&'✓ right',c.p,ph!=='ask'&&c.hj].filter(Boolean).join(' · '):'',c.q&&(ph==='hit'||ph==='miss')?c.ro:'');
+    $('cells').innerHTML='<div class="qt'+(c.q.length>30?' lg':'')+'"><span>'+esc(keep(c.q))+'</span><small>'+esc(c.p)+'</small></div>';
+  }else paint(c.g,(c.q?'w ':'')+(ph==='miss'?'no':''),ph==='ask'?'':c.q?keep(c.q):c.a[0],hit,c.q?[ph==='meet'&&'new word',ph==='hit'&&'✓ right',c.p,ph!=='ask'&&c.hj].filter(Boolean).join(' · '):'',c.q&&(ph==='hit'||ph==='miss')?c.ro:'');
 }
 const cur=()=>CARD[R.ids[R.i]];
 const drilling=()=>R&&R.ph!=='done';
@@ -776,7 +788,7 @@ $('start').addEventListener('click',()=>{
 $('dl').addEventListener('change',e=>{
   const d=e.target.dataset.d;if(!d)return;
   P.sel=P.sel.filter(x=>x!==d);if(e.target.checked)P.sel.push(d);
-  if(e.target.checked&&(d==='wa'||d==='wb')&&P.size==='0'){P.size='20';setSeg('size')}
+  if(e.target.checked&&['wrd','wa','wb'].includes(d)&&P.size==='0'){P.size='20';setSeg('size')}
   $('dmsg').textContent='';savePrefs();
 });
 for(const s of document.querySelectorAll('.seg'))s.addEventListener('click',e=>{

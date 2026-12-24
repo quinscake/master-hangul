@@ -25,12 +25,12 @@ const fig='<svg class="nfig" viewBox="0 0 330 222" role="img" aria-label="The si
 // Study stages, in order. do: html lines; decks: app deck ids drilled in that stage; exit: plain-text checks.
 window.STAGES=[
 {name:'Hangul, effortless',short:'Read and write without thinking',note:'read-write-fast',
- decks:['let','s1','s2','s3','fin','wrd'],
+ decks:['let','s1','s2','s3','fin'],
  do:['Drill these decks until runs are clean and fast.','Learn the 7 final sounds and the sound changes (note below).','Type on 두벌식; write blocks on grid paper.'],
  exit:['Unseen passage aloud: smooth, sound changes right','두벌식 without looking','Any block in the right layout without thinking']},
 {name:'Survival Korean',short:'Polite basics · TOPIK I level 2',
- decks:['wa'],
- do:['Words A: the 900 core words.','Grammar: particles, 이에요/예요, -아요/어요 (present and past), 안 / -지 않다, -고 싶다, -(으)ㄹ 수 있다, both number systems and counters.','Japanese shortcut: 은/는 = は, 이/가 = が, 을/를 = を, 에 = に, 에서 = で, 도 = も, 의 = の. Sino-Korean words track kanji: 학교 = 学校, 도서관 = 図書館.'],
+ decks:['wrd','wa'],
+ do:['First words: 100 everyday words. Then the rest of Words A, the 900 core words.','Grammar: particles, 이에요/예요, -아요/어요 (present and past), 안 / -지 않다, -고 싶다, -(으)ㄹ 수 있다, both number systems and counters.','Japanese shortcut: 은/는 = は, 이/가 = が, 을/를 = を, 에 = に, 에서 = で, 도 = も, 의 = の. Sino-Korean words track kanji: 학교 = 学校, 도서관 = 図書館.'],
  exit:['140+ / 200 on a TOPIK I past paper (no need to sit TOPIK I)']},
 {name:'Linking sentences',short:'Reasons, conditions, contrasts',
  decks:['wb'],
